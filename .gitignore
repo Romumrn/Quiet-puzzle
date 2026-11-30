@@ -44,3 +44,6 @@ upload_certificate.pem
 prototype/park-test.html
 prototype/park-levels.json
 prototype/tools/soundfonts/
+
+# Play Store promo videos — regenerate with prototype/tools/trailer.mjs, too heavy to commit.
+media/store/*/trailer.mp4

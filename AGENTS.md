@@ -12,7 +12,7 @@ prototype/docs/     docs: level creation, map decoration
 prototype/vendor/   third-party JS, pre-bundled — see "Vendored dependencies" below
 site/               published site (GitHub Pages): landing page → Google Play, privacy.html, delete-account.html. The game is NOT online — never publish prototype/ there
 mobile/             Capacitor Android wrapper — see "Android app" below
-media/              README screenshots and animations, Play Store screenshots per language (`prototype/tools/captures.mjs`)
+media/              README screenshots and animations, Play Store screenshots per language (`prototype/tools/captures.mjs`), Play Store promo video per language `store/<lang>/trailer.mp4` (`prototype/tools/trailer.mjs` — clips list `CLIPS`; needs ffmpeg, `FFMPEG=` if not on PATH)
 ```
 
 ---

@@ -40,7 +40,7 @@ import { mkdirSync, writeFileSync, rmSync, mkdtempSync, readFileSync } from 'nod
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { dirname, extname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');   // prototype/
@@ -58,7 +58,7 @@ const ONLY = argOf('--only')?.split(',') ?? null;
 const STORE_LANGS = (argOf('--langs') ?? 'en,fr,es,it,zh').split(',');
 
 /** Sample save: a player who has already progressed, to keep numbers believable. */
-function makeSave(lang, unlockedLevel = 50) {
+export function makeSave(lang, unlockedLevel = 50) {
   const levels = {};
   for (let n = 1; n < unlockedLevel; n++) {
     const stars = [3, 3, 2, 3, 3, 2, 3, 1, 3, 2][n % 10];
@@ -84,7 +84,7 @@ const MIME = {
   '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webp': 'image/webp',
 };
 
-function startServer() {
+export function startServer() {
   const server = createServer(async (req, res) => {
     try {
       const path = decodeURIComponent(req.url.split('?')[0]);
@@ -106,9 +106,9 @@ function startServer() {
 // Node 22 global.
 // ---------------------------------------------------------------------------
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function waitFor(fn, timeout = 15000, interval = 150) {
+export async function waitFor(fn, timeout = 15000, interval = 150) {
   const start = Date.now();
   while (Date.now() - start < timeout) {
     try { const r = await fn(); if (r) return r; } catch { /* retry */ }
@@ -117,7 +117,7 @@ async function waitFor(fn, timeout = 15000, interval = 150) {
   throw new Error('timed out waiting');
 }
 
-async function openSession(port, url) {
+export async function openSession(port, url) {
   await waitFor(async () => (await fetch(`http://127.0.0.1:${port}/json/version`)).ok);
   const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
   const ws = new WebSocket(tab.webSocketDebuggerUrl);
@@ -217,8 +217,8 @@ async function openSession(port, url) {
    * block, glide the pointer cell after cell along the solution's path, push
    * on through the gate, release. `msPerCell` sets the pace.
    */
-  async function playSolution({ steps = Infinity, msPerCell = 120, pause = 260 } = {}) {
-    const solution = await evalJs('window.__game.level.solution');
+  async function playSolution({ from = 0, steps = Infinity, msPerCell = 120, pause = 260 } = {}) {
+    const solution = (await evalJs('window.__game.level.solution')).slice(from);
     const DIR = { top: [0, -1], right: [1, 0], bottom: [0, 1], left: [-1, 0] };
     let done = 0;
     for (const step of solution) {
@@ -260,13 +260,13 @@ async function openSession(port, url) {
   // --- Filming -------------------------------------------------------------
 
   /** Records the page while `action` runs; returns the timed frames. */
-  async function film(action, { tail = 1200 } = {}) {
+  async function film(action, { tail = 1200, format = 'png' } = {}) {
     const frames = [];
     listeners.set('Page.screencastFrame', (p) => {
       frames.push({ data: p.data, t: p.metadata.timestamp });
       send('Page.screencastFrameAck', { sessionId: p.sessionId });
     });
-    await send('Page.startScreencast', { format: 'png', everyNthFrame: 1, maxWidth: WIDTH * SCALE, maxHeight: HEIGHT * SCALE });
+    await send('Page.startScreencast', { format, quality: 92, everyNthFrame: 1, maxWidth: WIDTH * SCALE, maxHeight: HEIGHT * SCALE });
     await sleep(300);
     await action();
     await sleep(tail);
@@ -481,8 +481,11 @@ async function storeShot(s, png, caption, hue, out) {
 
 // ---------------------------------------------------------------------------
 
-async function run() {
-  mkdirSync(OUTPUT, { recursive: true });
+/**
+ * Local server + headless Chrome + one DevTools session on the game.
+ * Shared with tools/trailer.mjs.
+ */
+export async function launch() {
   const server = await startServer();
   const port = server.address().port;
   const url = `http://127.0.0.1:${port}/index.html`;
@@ -497,7 +500,7 @@ async function run() {
 
   const cdpPort = await new Promise((resolve, reject) => {
     let buf = '';
-    const timer = setTimeout(() => reject(new Error('Chrome did not report a DevTools port')), 10000);
+    const timer = setTimeout(() => reject(new Error('Chrome did not report a DevTools port')), 30000);
     chrome.stderr.on('data', (chunk) => {
       buf += chunk.toString();
       const m = buf.match(/DevTools listening on ws:\/\/[^:]+:(\d+)/);
@@ -506,6 +509,23 @@ async function run() {
   });
 
   const s = await openSession(cdpPort, url);
+  // The profile goes with the browser: /tmp is often a small tmpfs, and the
+  // trailer opens one Chrome per clip.
+  return { s, port, close: () => {
+    s.close();
+    // Chrome's helper processes can still be writing as the main one exits:
+    // retry, and never let a leftover folder fail the run.
+    chrome.once('exit', () => {
+      try { rmSync(userDataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* left in /tmp */ }
+    });
+    chrome.kill();
+    server.close();
+  } };
+}
+
+async function run() {
+  mkdirSync(OUTPUT, { recursive: true });
+  const { s, close } = await launch();
   const want = (name) => !ONLY || ONLY.includes(name);
   let failures = 0;
 
@@ -542,10 +562,8 @@ async function run() {
     }
   }
 
-  s.close();
-  chrome.kill();
-  server.close();
+  close();
   if (failures) { console.log(`\n${failures} failed`); process.exitCode = 1; }
 }
 
-run();
+if (import.meta.url === pathToFileURL(process.argv[1]).href) run();

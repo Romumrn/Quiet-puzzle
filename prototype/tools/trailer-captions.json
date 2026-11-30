@@ -1,0 +1,97 @@
+{
+  "fr": {
+    "relax": {
+      "title": "Un puzzle pour se détendre",
+      "sub": "Faites sortir chaque bloc par la porte de sa couleur"
+    },
+    "rules": {
+      "title": "Une nouvelle mécanique à chaque monde",
+      "sub": "Rails, verrous, clés, portes à deux couleurs…"
+    },
+    "editor": {
+      "title": "Créez vos propres niveaux",
+      "sub": "Partagez-les : ils peuvent devenir le puzzle du jour"
+    },
+    "worlds": {
+      "title": "50 mondes, 1000 niveaux",
+      "sub": "De quoi jouer longtemps, à votre rythme"
+    },
+    "end": "Le puzzle qui détend"
+  },
+  "en": {
+    "relax": {
+      "title": "A puzzle to unwind with",
+      "sub": "Slide each block out through the door of its colour"
+    },
+    "rules": {
+      "title": "A new mechanic in every world",
+      "sub": "Rails, locks, keys, two-colour doors…"
+    },
+    "editor": {
+      "title": "Make your own levels",
+      "sub": "Share them: they can become the puzzle of the day"
+    },
+    "worlds": {
+      "title": "50 worlds, 1000 levels",
+      "sub": "Plenty to play, at your own pace"
+    },
+    "end": "The puzzle that helps you unwind"
+  },
+  "es": {
+    "relax": {
+      "title": "Un puzle para relajarse",
+      "sub": "Saca cada bloque por la puerta de su color"
+    },
+    "rules": {
+      "title": "Una mecánica nueva en cada mundo",
+      "sub": "Raíles, candados, llaves, puertas de dos colores…"
+    },
+    "editor": {
+      "title": "Crea tus propios niveles",
+      "sub": "Compártelos: pueden convertirse en el puzle del día"
+    },
+    "worlds": {
+      "title": "50 mundos, 1000 niveles",
+      "sub": "Para jugar mucho tiempo, a tu ritmo"
+    },
+    "end": "El puzle que relaja"
+  },
+  "it": {
+    "relax": {
+      "title": "Un puzzle per rilassarsi",
+      "sub": "Fai uscire ogni blocco dalla porta del suo colore"
+    },
+    "rules": {
+      "title": "Una nuova meccanica in ogni mondo",
+      "sub": "Binari, lucchetti, chiavi, porte a due colori…"
+    },
+    "editor": {
+      "title": "Crea i tuoi livelli",
+      "sub": "Condividili: possono diventare il puzzle del giorno"
+    },
+    "worlds": {
+      "title": "50 mondi, 1000 livelli",
+      "sub": "Tanto da giocare, con i tuoi tempi"
+    },
+    "end": "Il puzzle che rilassa"
+  },
+  "zh": {
+    "relax": {
+      "title": "放松身心的益智游戏",
+      "sub": "把每个方块从同色的门送出去"
+    },
+    "rules": {
+      "title": "每个世界都有新玩法",
+      "sub": "滑轨、锁、钥匙、双色门……"
+    },
+    "editor": {
+      "title": "创作你自己的关卡",
+      "sub": "分享出去，它可能成为每日谜题"
+    },
+    "worlds": {
+      "title": "50 个世界，1000 个关卡",
+      "sub": "按自己的节奏，慢慢玩"
+    },
+    "end": "让你放松的益智游戏"
+  }
+}
