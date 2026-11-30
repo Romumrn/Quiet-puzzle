@@ -138,6 +138,12 @@ export async function openSession(port, url) {
 
   await send('Page.enable');
   await send('Runtime.enable');
+  // No account on the live project: "#btn-offline" signs in anonymously, then
+  // the fabricated save syncs up — the 2026-11-16 and 11-30 runs left ~70 fake
+  // players on the leaderboard. Without auth there is no session, so no write
+  // either; level reads still go through.
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', { urls: ['*.supabase.co/auth/*'] });
 
   async function setViewport(width, height, scale = SCALE, mobile = true) {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile });
