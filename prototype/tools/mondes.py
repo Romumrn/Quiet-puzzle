@@ -1,14 +1,24 @@
-# Les trente mondes, dans l'ordre de la carte.
+# Les soixante-dix mondes, dans l'ordre de la carte.
 #
 # La couleur change A CHAQUE monde, sur un cycle court de dix teintes :
 # rose, violet, bleu, bleu ciel, vert, jaune, doré, orange, rouge, blanc.
-# Cinquante mondes font donc exactement cinq tours, et chaque dixième monde
+# Soixante-dix mondes font donc exactement sept tours, et chaque dixième monde
 # (blanc) revient naturellement sur le rose du suivant.
 #
 # Les mondes 31 à 50 (quatrième et cinquième tours) reprennent le sujet en
 # plantes à fleurs de plus en plus exotiques (orchidée, passiflore, monstera,
 # oiseau de paradis, bananier...), en gardant le même nom que REALMS et la
 # même teinte de papier que leur position dans le cycle.
+#
+# Les mondes 51 à 70 (sixième et septième tours) reviennent à de vraies fleurs
+# précieuses et lumineuses (pois de senteur, clématite, pivoine, lotus...),
+# dessinées pleines et bien visibles, sur des feuilles vertes franches. Leur
+# sujet n'est plus « small X » comme plus haut : sur papier pâle (ciel, vert,
+# blanc, doré), de petites fleurs pâles disparaissent, il a donc fallu les
+# écrire « many clearly visible ... in full bloom », et dire la couleur franche
+# (bleu cobalt, vert foncé pour les blancs). Chaque ligne porte le texte exact
+# qui a donné l'image retenue ; ne le « corrigez » pas sans régénérer.
+# Les noms de 51 à 70 sont provisoires, tant que IDENTITY ne les a pas repris.
 #
 # Colonnes : clé, nom affiché, sujet à dessiner, palette des fleurs,
 #            puis (couleur du papier en RVB, teinte HSL du monde).
@@ -88,4 +98,46 @@ MONDES = [
     ("48", "Cinder Rowan",    "small orange canna lily flowers",             "cinder orange pastel colours",               ORANGE),
     ("49", "Crimson Yew",     "small red king protea flowers",               "crimson red pastel colours",                 ROUGE),
     ("50", "Last Light",      "small white bird of paradise flowers",        "soft ivory white pastel colours",            BLANC),
+    # — sixième tour : fleurs précieuses, bien visibles —
+    ("51", "Sweet Pea",         "many clearly visible pink sweet pea flowers, ruffled butterfly shaped blossoms along a curling stem, with green leaves and tendrils",
+                                "soft rose and blush pink pastel colours with fresh green",                  ROSE),
+    ("52", "Violet Clematis",   "many clearly visible violet clematis flowers in full bloom, large star shaped blossoms with pointed petals and green leaves",
+                                "soft violet and lilac pastel colours with fresh green",                     VIOLET),
+    ("53", "Delphinium Blue",   "many clearly visible blue delphinium flowers, dense spikes of blue blossoms with green leaves",
+                                "delicate cornflower blue pastel colours with fresh green",                  BLEU),
+    ("54", "Bluebell Wood",     "many large bright blue bluebell flowers, deep sky blue drooping bell shaped blossoms along an arching stem, with green leaves",
+                                "saturated sky blue and cobalt blue pastel colours with fresh green",        CIEL),
+    ("55", "Hop Garden",        "many clearly visible papery pale green hop cones hanging in clusters like small pine cones, with dark green leaves",
+                                "pale green and soft olive pastel colours",                                  VERT),
+    ("56", "Butter Freesia",    "many clearly visible yellow freesia flowers, funnel shaped blossoms along a curved stem with green leaves",
+                                "soft butter yellow pastel colours with fresh green",                        JAUNE),
+    ("57", "Golden Ranunculus", "many large golden ranunculus flowers in full bloom, round layered petal blossoms in deep golden yellow, with dark green leaves",
+                                "saturated golden yellow and amber pastel colours with fresh green",         DORE),
+    ("58", "Nasturtium Glow",   "many clearly visible orange nasturtium flowers in full bloom with round green leaves",
+                                "soft orange and apricot pastel colours with fresh green",                   ORANGE),
+    ("59", "Scarlet Poppy",     "many clearly visible red poppy flowers in full bloom with soft silky petals and green leaves",
+                                "soft red and pale rose pastel colours with fresh green",                    ROUGE),
+    ("60", "White Gardenia",    "many clearly visible white gardenia flowers in full bloom with glossy dark green leaves",
+                                "white and deep green pastel colours",                                       BLANC),
+    # — septième tour : fleurs précieuses, bien visibles —
+    ("61", "Silk Peony",        "many clearly visible pink peony flowers in full bloom, large layered ruffled blossoms with green leaves",
+                                "soft peony pink pastel colours with fresh green",                           ROSE),
+    ("62", "Plum Anemone",      "many clearly visible violet anemone flowers in full bloom with dark purple centres and green leaves",
+                                "soft violet and plum pastel colours with fresh green",                      VIOLET),
+    ("63", "Indigo Iris",       "many clearly visible blue iris flowers in full bloom, with sword shaped green leaves",
+                                "indigo and soft blue pastel colours with fresh green",                      BLEU),
+    ("64", "Grape Hyacinth",    "many large bright blue grape hyacinth flowers, dense clusters of deep blue bell blossoms, with dark green leaves",
+                                "saturated sky blue and cobalt blue pastel colours with dark green leaves",  CIEL),
+    ("65", "Celadon Hellebore", "many clearly visible pale green hellebore flowers with pink blushed edges, wide open cup shaped blossoms, with dark green leaves",
+                                "pale celadon green and blush pink pastel colours",                          VERT),
+    ("66", "Spring Daffodil",   "many clearly visible pale yellow daffodil flowers with trumpet centres and green leaves",
+                                "pale lemon yellow pastel colours with fresh green",                         JAUNE),
+    ("67", "Sunflower Field",   "many large golden sunflowers in full bloom, golden yellow petals with brown centres, with dark green leaves",
+                                "saturated golden yellow and amber pastel colours with fresh green",         DORE),
+    ("68", "Coral Dahlia",      "many clearly visible orange dahlia flowers in full bloom, round layered blossoms with green leaves",
+                                "soft orange and coral pastel colours with fresh green",                     ORANGE),
+    ("69", "Velvet Rose",       "many clearly visible deep red rose flowers in full bloom, layered petal blossoms with dark green leaves",
+                                "saturated crimson red pastel colours with fresh green",                     ROUGE),
+    ("70", "White Lotus",       "large clearly visible white lotus flowers in full bloom with pink tipped petals, and round green lotus leaves",
+                                "white, soft pink and fresh green pastel colours",                           BLANC),
 ]

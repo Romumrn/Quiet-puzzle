@@ -8,9 +8,9 @@ The short version: each world carries one branch image placed by `.realm::before
 
 ## 1. Model
 
-A branch is attached to the world section (`section.realm`), not to the scrolling container (`#map-scroll`). This solves the transition problem: the 30 worlds are all exactly 1605 px tall, so the change from one branch to the next always falls on the border between worlds, exactly where the title is displayed. No dynamic positioning is needed; a CSS `nth-child` rule is enough.
+A branch is attached to the world section (`section.realm`), not to the scrolling container (`#map-scroll`). This solves the transition problem: the worlds are all exactly 1605 px tall, so the change from one branch to the next always falls on the border between worlds, exactly where the title is displayed. No dynamic positioning is needed; a CSS `nth-child` rule is enough.
 
-The palette changes every world on a short cycle of 10 hues: pink, violet, blue, sky blue, green, yellow, gold, orange, red, white. Thirty worlds therefore produce exactly three cycles, and the 30th loops back to the first world's pink.
+The palette changes every world on a short cycle of 10 hues: pink, violet, blue, sky blue, green, yellow, gold, orange, red, white. Seventy worlds therefore produce exactly seven cycles, and the 70th loops back to the first world's pink.
 
 The source order is kept in sync across three files:
 
@@ -45,57 +45,70 @@ Four decisions matter here:
 
 ## 3. Image generation
 
-The generation script calls the local Stable Diffusion WebUI API and writes assets under `prototype/images/branches/`.
-
-Example run:
+Branches 51 to 70 (and any later one) are drawn on this machine's GPU with
+`diffusers`, by `tools/gen_diffusers.py`. Branches 01 to 50 were drawn on a Mac
+with Automatic1111 by `tools/gen_30.py`; that Mac is gone, and Automatic1111
+cannot be rebuilt here (the `Stability-AI/stablediffusion` repository it clones
+was removed). `gen_diffusers.py` reuses `BASE`, `NEG` and `papier()` from
+`gen_30.py` and the same settings, so only the engine differs.
 
 ```bash
-cd ~/stable-diffusion-webui && COMMANDLINE_ARGS="--api" ./webui.sh
 cd prototype
-/Users/rmarin/stable-diffusion-webui/venv/bin/python tools/gen_30.py
+~/diff-env/bin/python tools/gen_diffusers.py            # draws what is missing
+~/diff-env/bin/python tools/gen_diffusers.py 52 64      # these two, even if they exist
+OUT=/tmp/essai ~/diff-env/bin/python tools/gen_diffusers.py 52   # write elsewhere, to compare
 ```
 
+About 22 s per image on the RTX A2000. `~/diff-env` holds torch, diffusers,
+compel, transformers, pillow and numpy; the model file is
+`~/stable-diffusion-webui/models/Stable-diffusion/DreamShaper_8_pruned.safetensors`
+(`CKPT=` points elsewhere). An image drawn here is **not** identical to one
+Automatic1111 would draw from the same seed: the starting noise is the same, but
+long prompts are cut into 75-token blocks at slightly different commas. So never
+regenerate a branch between 01 and 50 "to refresh it" — it would come out a
+different picture. Rerunning the script for 51–70 does give the same image back.
+
 The script skips already-generated files, so it is safe to rerun: it only draws
-what is missing. To refresh one branch, delete that image and rerun.
+what is missing. To refresh one branch, name it on the command line.
 
 ### Adding a branch for a new world
 
-This is the path you take when you add world 31, not a full regeneration.
+This is the path you take when you add world 71, not a full regeneration.
 
 **1. One row in `tools/mondes.py`,** at the end of `MONDES`:
 
 ```python
-("31", "Name Shown", "what to draw, a short noun phrase",
- "two or three colour words, pastel colours", ROSE),
+("71", "Name Shown", "many clearly visible pink X flowers in full bloom, with green leaves",
+ "soft rose and blush pink pastel colours with fresh green", ROSE),
 ```
 
-Five fields: the key (which becomes `branche-31.webp`), the display name, the
+Five fields: the key (which becomes `branche-71.webp`), the display name, the
 subject fed to `{fleur}` in the prompt, the palette fed to `{palette}`, and one
-of the ten paper constants. The hue cycle repeats every ten worlds — world 31
-comes back to `ROSE`, world 32 to `VIOLET`, and so on — so the constant is
+of the ten paper constants. The hue cycle repeats every ten worlds — world 71
+comes back to `ROSE`, world 72 to `VIOLET`, and so on — so the constant is
 determined by position, not taste.
 
-Write the subject the way the existing rows do: small, delicate, and singular
-("small yellow broom flowers", not "a broom bush"). The prompt already asks for a
-single slender stem with wide empty margins; a subject that implies mass fights
-it and the negative prompt has to catch it.
+Write the subject the way rows 51–70 do (see "Making the flowers visible"
+below). Rows 01–50 say "small …", which gave the thin, delicate look of the first
+thirty worlds; it is also why several of them have almost invisible flowers.
+The prompt already asks for a single slender stem with wide empty margins; a
+subject that implies mass fights it and the negative prompt has to catch it.
 
-**2. Run the script.** It skips the thirty that exist and draws only the new one:
+**2. Run the script.** It skips the ones that exist and draws only the new one:
 
 ```bash
-cd ~/stable-diffusion-webui && COMMANDLINE_ARGS="--api" ./webui.sh
 cd prototype
-/Users/rmarin/stable-diffusion-webui/venv/bin/python tools/gen_30.py
+~/diff-env/bin/python tools/gen_diffusers.py
 ```
 
-The seed is `1000 + index × 13`, so world 31 gets seed 1390 and the result is
+The seed is `1000 + index × 13`, so world 71 gets seed 1910 and the result is
 reproducible. If the composition is wrong, change the subject wording rather than
 the seed — the seed formula keeps the whole set deterministic.
 
-**3. One CSS rule,** next to the existing thirty in `styles/main.css`:
+**3. One CSS rule,** after the existing ones in `styles/main.css`:
 
 ```css
-.realm:nth-child(31) { --branche: url('../images/branches/branche-31.webp'); --papier: #f8eaee; }
+.realm:nth-child(71) { --branche: url('../images/branches/branche-71.webp'); --papier: #f8eaee; }
 ```
 
 `--papier` is the same RGB as the `ROSE`-style constant chosen in step 1, written
@@ -123,6 +136,32 @@ The image is flipped vertically before all this (`FLIP_TOP_BOTTOM`), because the
 prompt asks for a stem growing up from the bottom and the map needs it hanging
 down.
 
+### Making the flowers visible
+
+Worlds 51–70 were drawn with the flowers as the point, not a hint of them. What
+the twenty tries taught:
+
+- **"small …" makes flowers vanish.** The model obeys it and the 50 % opacity of
+  `.realm::before` finishes the job. Use "many clearly visible X flowers in full
+  bloom … with green leaves" (or "large …" for the ones that stayed faint).
+- **Pale paper eats pale flowers.** On the sky-blue, green, white and gold papers
+  a pale flower disappears (world 50 is the example: nearly invisible). Name a
+  saturated colour in the palette — "saturated sky blue and cobalt blue" for
+  sky-blue worlds (54, 64), "saturated golden yellow" for gold (57, 67),
+  "saturated crimson red" for red (69).
+- **White worlds need dark green leaves.** A white flower on near-white paper
+  has no contrast; give it "glossy dark green leaves" (60) or green lotus leaves
+  with pink-tipped petals (70) so the shape reads.
+- **Green worlds are foliage worlds** (5, 15, 25, 35, 45, and 55): a green
+  flower on green paper cannot be seen, so 55 is hop leaves on purpose, and 65
+  adds pink-blushed edges to its hellebore.
+- **Stable Diffusion misdraws exotic species** (31–50: the "orchid" labelled
+  Ivory Magnolia, the bird of paradise of 38, 46, 50). Stay with flowers it knows
+  well; check the picture, then the name.
+- Rows 51–70 in `mondes.py` carry the exact text that produced the kept image.
+  Several went through four or five wordings; do not "tidy" a row without
+  regenerating and looking at the result.
+
 Recommended settings:
 
 | Setting | Value | Reason |
@@ -131,7 +170,7 @@ Recommended settings:
 | Size | 512 × 2304 | matches the world height |
 | Steps | 30 | enough without adding visible noise |
 | CFG | 7.0 | balanced detail |
-| Sampler | DPM++ 2M, Karras | stable result |
+| Sampler | DPM++ 2M, Karras (`dpmsolver++`, order 2, Karras sigmas in diffusers) | stable result |
 | Seed | `1000 + index × 13` | deterministic output |
 | Export | WebP quality 78 | compact and consistent |
 

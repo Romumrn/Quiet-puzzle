@@ -59,25 +59,26 @@ def papier(img, cible, fondu=260):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
-for i, (cle, nom, fleur, palette, (rvb, _teinte)) in enumerate(MONDES):
-    cible = os.path.join(OUT, f"branche-{cle}.webp")
-    if os.path.exists(cible):
-        print("deja la", cle, flush=True); continue
-    payload = {
-        "prompt": BASE.format(fleur=fleur, palette=palette),
-        "negative_prompt": NEG,
-        "steps": 30, "cfg_scale": 7.0,
-        "width": 512, "height": 2304,
-        "sampler_name": "DPM++ 2M", "scheduler": "Karras",
-        "seed": 1000 + i * 13, "batch_size": 1,
-        "override_settings": {"sd_model_checkpoint": "DreamShaper_8_pruned"},
-    }
-    req = urllib.request.Request(API + "/sdapi/v1/txt2img",
-                                 data=json.dumps(payload).encode(),
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=1200) as r:
-        raw = base64.b64decode(json.load(r)["images"][0].split(",", 1)[-1])
-    im = Image.open(io.BytesIO(raw)).transpose(Image.FLIP_TOP_BOTTOM)  # les fleurs doivent tomber
-    im = papier(im, rvb)
-    im.save(cible, "WEBP", quality=78, method=6)
-    print(f"ok {cle} {nom}  {os.path.getsize(cible)//1024} Ko", flush=True)
+if __name__ == "__main__":
+    for i, (cle, nom, fleur, palette, (rvb, _teinte)) in enumerate(MONDES):
+        cible = os.path.join(OUT, f"branche-{cle}.webp")
+        if os.path.exists(cible):
+            print("deja la", cle, flush=True); continue
+        payload = {
+            "prompt": BASE.format(fleur=fleur, palette=palette),
+            "negative_prompt": NEG,
+            "steps": 30, "cfg_scale": 7.0,
+            "width": 512, "height": 2304,
+            "sampler_name": "DPM++ 2M", "scheduler": "Karras",
+            "seed": 1000 + i * 13, "batch_size": 1,
+            "override_settings": {"sd_model_checkpoint": "DreamShaper_8_pruned"},
+        }
+        req = urllib.request.Request(API + "/sdapi/v1/txt2img",
+                                     data=json.dumps(payload).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=1200) as r:
+            raw = base64.b64decode(json.load(r)["images"][0].split(",", 1)[-1])
+        im = Image.open(io.BytesIO(raw)).transpose(Image.FLIP_TOP_BOTTOM)  # les fleurs doivent tomber
+        im = papier(im, rvb)
+        im.save(cible, "WEBP", quality=78, method=6)
+        print(f"ok {cle} {nom}  {os.path.getsize(cible)//1024} Ko", flush=True)
