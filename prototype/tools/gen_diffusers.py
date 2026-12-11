@@ -22,6 +22,9 @@ usage (depuis prototype/) :
                                                             # ecrit ailleurs
     CKPT=/chemin/DreamShaper_8_pruned.safetensors ...       # autre emplacement du modele
 
+Branches 51 et suivantes : une fois la branche dessinee, tools/insectes.py y pose
+ses insectes (liste INSECTES de mondes.py), eux aussi dessines ici, a part.
+
 Environnement : ~/diff-env (torch, diffusers, compel, transformers, pillow,
 numpy), carte NVIDIA avec pilote. ~22 s par image sur une RTX A2000.
 """
@@ -36,7 +39,8 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_30                      # BASE, NEG, papier, MONDES (la boucle A1111 est gardee derriere __main__)
 from gen_30 import BASE, NEG, papier
-from mondes import MONDES
+from mondes import INSECTES, MONDES
+import insectes
 
 CKPT = os.path.expanduser(os.environ.get(
     "CKPT", "~/stable-diffusion-webui/models/Stable-diffusion/DreamShaper_8_pruned.safetensors"))
@@ -86,5 +90,7 @@ if __name__ == "__main__":
             print("deja la", cle, flush=True); continue
         im = txt2img(BASE.format(fleur=fleur, palette=palette), NEG, 1000 + i * 13)
         im = papier(im.transpose(Image.FLIP_TOP_BOTTOM), rvb)   # les fleurs doivent tomber
+        if cle in INSECTES:                                      # 51 et suivants : voir insectes.py
+            im = insectes.poser(im, int(cle), rvb, INSECTES[cle], txt2img)
         im.save(cible, "WEBP", quality=78, method=6)
         print(f"ok {cle} {nom}  {os.path.getsize(cible)//1024} Ko", flush=True)

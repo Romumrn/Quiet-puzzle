@@ -449,7 +449,7 @@ html.night .boot-veil-bar::after { background: rgba(230, 220, 235, 0.45); }
 
 /* Une branche par monde. La couleur change à chaque monde sur un cycle court
    de dix teintes — rose, violet, bleu, bleu ciel, vert, jaune, doré, orange,
-   rouge, blanc — soit sept tours pour les soixante-dix mondes, le dernier
+   rouge, blanc — soit neuf tours pour les quatre-vingt-dix mondes, le dernier
    revenant sur le rose du premier. `--papier` complète la hauteur sous
    l'image ; la teinte `--h` du monde suit le même cycle, réglée dans REALMS.
    La table de référence des trois est tools/mondes.py. */
@@ -523,6 +523,26 @@ html.night .boot-veil-bar::after { background: rgba(230, 220, 235, 0.45); }
 .realm:nth-child(68) { --branche: url('../images/branches/branche-68.webp'); --papier: #fae8da; }  /* Coral Dahlia */
 .realm:nth-child(69) { --branche: url('../images/branches/branche-69.webp'); --papier: #fae6e4; }  /* Velvet Rose */
 .realm:nth-child(70) { --branche: url('../images/branches/branche-70.webp'); --papier: #f6f2ec; }  /* White Lotus */
+.realm:nth-child(71) { --branche: url('../images/branches/branche-71.webp'); --papier: #f8eaee; }  /* Pink Magnolia */
+.realm:nth-child(72) { --branche: url('../images/branches/branche-72.webp'); --papier: #f0e8f6; }  /* Pansy */
+.realm:nth-child(73) { --branche: url('../images/branches/branche-73.webp'); --papier: #e4e9f6; }  /* Blue Poppy */
+.realm:nth-child(74) { --branche: url('../images/branches/branche-74.webp'); --papier: #e2eff7; }  /* Chicory */
+.realm:nth-child(75) { --branche: url('../images/branches/branche-75.webp'); --papier: #e6f2e9; }  /* Olive Grove */
+.realm:nth-child(76) { --branche: url('../images/branches/branche-76.webp'); --papier: #f7f3db; }  /* Forsythia */
+.realm:nth-child(77) { --branche: url('../images/branches/branche-77.webp'); --papier: #f6ecd6; }  /* Golden Chain */
+.realm:nth-child(78) { --branche: url('../images/branches/branche-78.webp'); --papier: #fae8da; }  /* Marigold */
+.realm:nth-child(79) { --branche: url('../images/branches/branche-79.webp'); --papier: #fae6e4; }  /* Red Tulip */
+.realm:nth-child(80) { --branche: url('../images/branches/branche-80.webp'); --papier: #f6f2ec; }  /* White Jasmine */
+.realm:nth-child(81) { --branche: url('../images/branches/branche-81.webp'); --papier: #f8eaee; }  /* Pink Cosmos */
+.realm:nth-child(82) { --branche: url('../images/branches/branche-82.webp'); --papier: #f0e8f6; }  /* Crocus */
+.realm:nth-child(83) { --branche: url('../images/branches/branche-83.webp'); --papier: #e4e9f6; }  /* Lupin */
+.realm:nth-child(84) { --branche: url('../images/branches/branche-84.webp'); --papier: #e2eff7; }  /* Blue Sage */
+.realm:nth-child(85) { --branche: url('../images/branches/branche-85.webp'); --papier: #e6f2e9; }  /* Ivy */
+.realm:nth-child(86) { --branche: url('../images/branches/branche-86.webp'); --papier: #f7f3db; }  /* Buttercup */
+.realm:nth-child(87) { --branche: url('../images/branches/branche-87.webp'); --papier: #f6ecd6; }  /* Rudbeckia */
+.realm:nth-child(88) { --branche: url('../images/branches/branche-88.webp'); --papier: #fae8da; }  /* Tiger Lily */
+.realm:nth-child(89) { --branche: url('../images/branches/branche-89.webp'); --papier: #fae6e4; }  /* Amaryllis */
+.realm:nth-child(90) { --branche: url('../images/branches/branche-90.webp'); --papier: #f6f2ec; }  /* White Camellia */
 
 .realm-label {
   display: flex; align-items: center; gap: 12px;

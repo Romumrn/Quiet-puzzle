@@ -10,7 +10,7 @@ The short version: each world carries one branch image placed by `.realm::before
 
 A branch is attached to the world section (`section.realm`), not to the scrolling container (`#map-scroll`). This solves the transition problem: the worlds are all exactly 1605 px tall, so the change from one branch to the next always falls on the border between worlds, exactly where the title is displayed. No dynamic positioning is needed; a CSS `nth-child` rule is enough.
 
-The palette changes every world on a short cycle of 10 hues: pink, violet, blue, sky blue, green, yellow, gold, orange, red, white. Seventy worlds therefore produce exactly seven cycles, and the 70th loops back to the first world's pink.
+The palette changes every world on a short cycle of 10 hues: pink, violet, blue, sky blue, green, yellow, gold, orange, red, white. Ninety worlds therefore produce exactly nine cycles, and the 90th loops back to the first world's pink.
 
 The source order is kept in sync across three files:
 
@@ -45,7 +45,7 @@ Four decisions matter here:
 
 ## 3. Image generation
 
-Branches 51 to 70 (and any later one) are drawn on this machine's GPU with
+Branches 51 to 90 (and any later one) are drawn on this machine's GPU with
 `diffusers`, by `tools/gen_diffusers.py`. Branches 01 to 50 were drawn on a Mac
 with Automatic1111 by `tools/gen_30.py`; that Mac is gone, and Automatic1111
 cannot be rebuilt here (the `Stability-AI/stablediffusion` repository it clones
@@ -66,7 +66,7 @@ compel, transformers, pillow and numpy; the model file is
 Automatic1111 would draw from the same seed: the starting noise is the same, but
 long prompts are cut into 75-token blocks at slightly different commas. So never
 regenerate a branch between 01 and 50 "to refresh it" — it would come out a
-different picture. Rerunning the script for 51–70 does give the same image back.
+different picture. Rerunning the script for 51–90 does give the same image back, insects included.
 
 The script skips already-generated files, so it is safe to rerun: it only draws
 what is missing. To refresh one branch, name it on the command line.
@@ -136,6 +136,33 @@ The image is flipped vertically before all this (`FLIP_TOP_BOTTOM`), because the
 prompt asks for a stem growing up from the bottom and the map needs it hanging
 down.
 
+### Insects (worlds 51 to 100)
+
+From world 51 on, butterflies, bees, dragonflies and ladybugs fly around the
+flowers: that is what marks the second half of the map, worlds 51 to 100. They
+are **not** in the prompt. Asked for in the prompt they come out about 20 px wide
+on a 512 px image, and asking for bigger ones makes them vanish and the flowers
+change. So `tools/insectes.py` draws each insect alone on white (same style, a
+prompt and a seed per insect, six candidates tried, one kept) and multiplies it
+onto the finished branch, so it takes the paper and blends like a touch of
+watercolour. Each world gets a large insect near the flowers and a smaller one
+lower down (three for the ladybug worlds), placed in the nearest empty spot by
+`poser()`, with a rotation seeded by the world number: same input, same image.
+
+Rules for choosing them (the table is `INSECTES` at the bottom of `mondes.py`):
+
+- **Insects follow the flowers' colours**: lilac butterfly on violet worlds, blue
+  butterflies and dragonflies on blue and sky-blue ones, a pale green luna moth on
+  the green worlds, white butterflies on the white ones. A yellow butterfly on
+  violet flowers clashed and was removed.
+- **Yellow (bees, bumblebees, yellow butterflies) only on the yellow and gold
+  worlds.** Ladybugs keep their natural red and may be added anywhere there is
+  green or red; more of them is fine.
+- To add an insect: a letter in `SUJETS` and a line in `SPRITES` of `insectes.py`
+  (try six seeds, `5001`–`5006`, keep the one with a clean white background), then
+  list it in `INSECTES`. A new insect changes nothing in the other worlds.
+- Worlds 91 to 100 will get theirs in the same way; the arc after that is open.
+
 ### Making the flowers visible
 
 Worlds 51–70 were drawn with the flowers as the point, not a hint of them. What
@@ -158,7 +185,7 @@ the twenty tries taught:
 - **Stable Diffusion misdraws exotic species** (31–50: the "orchid" labelled
   Ivory Magnolia, the bird of paradise of 38, 46, 50). Stay with flowers it knows
   well; check the picture, then the name.
-- Rows 51–70 in `mondes.py` carry the exact text that produced the kept image.
+- Rows 51–90 in `mondes.py` carry the exact text that produced the kept image.
   Several went through four or five wordings; do not "tidy" a row without
   regenerating and looking at the result.
 
