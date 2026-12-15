@@ -65,6 +65,13 @@ export function describeGate(gate, board) {
   if (gate.capacity !== undefined) {
     parts.push(gate.capacity > 0 ? t('info.gate.cap', { n: gate.capacity }) : t('info.gate.full'));
   }
+  // The new gates: say why it is shut, and when it opens.
+  if (gate.rest) {
+    const left = board.restLeft(gate);
+    parts.push(left > 0 ? t('info.gate.rest.shut', { left }) : t('info.gate.rest'));
+  }
+  if (gate.plate) parts.push(t('info.gate.plate'));
+  if (gate.chameleon) parts.push(t('info.gate.chameleon'));
   if (!parts.length) return null;
   return { title: t('gate.exit', { color: colorsOf(gate).map(colorName).join(' / ') }), text: parts.join('\n\n') };
 }

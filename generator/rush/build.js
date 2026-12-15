@@ -25,6 +25,7 @@
  */
 
 import { Board } from '../../prototype/src/core/board.js';
+import { EXTRA_SHAPES } from '../../prototype/src/core/block.js';
 import { pathTo } from '../../prototype/src/core/solver.js';
 import { measureGestures } from './measure.js';
 import { SIDE_VEC, colorsOf, reach, occupancy, occBits, newState } from '../../prototype/src/core/rush/engine.js';
@@ -39,6 +40,9 @@ const SHAPES = {
   o4: [[0, 0], [1, 0], [0, 1], [1, 1]],
   h4: [[0, 0], [1, 0], [2, 0], [3, 0]], v4: [[0, 0], [0, 1], [0, 2], [0, 3]],
 };
+// Shapes that enclose a cell (cups, cross, zigzags): only drawn when a world
+// asks for them with `extraShapes` (see the lab, tools/lab-niveaux.mjs).
+Object.assign(SHAPES, EXTRA_SHAPES);
 const RAIL_H = ['h2', 'h2', 'h3'], RAIL_V = ['v2', 'v2', 'v3'];
 const FREE = ['n1', 'n1', 'h2', 'v2', 'l3a', 'l3b', 'l3c', 'l3d'];
 const LARGE_FREE = ['h3', 'v3', 'o4', 'h4', 'v4'];
@@ -114,6 +118,7 @@ function drawShape(p, rng, kind) {
   if (kind === 'anchor' || kind === 'slide') return { cells: SHAPES[pick(rng, ['n1', 'n1', 'h2', 'v2'])], axis: null };
   if (kind === 'wall') return { cells: SHAPES.n1, axis: null };
   let pool = p.largeShapes ? [...FREE, ...LARGE_FREE, ...LARGE_FREE] : FREE;
+  if (p.extraShapes) pool = [...pool, ...p.extraShapes, ...p.extraShapes];
   if (p.minShapeSize) pool = pool.filter((k) => SHAPES[k].length >= p.minShapeSize);
   return { cells: SHAPES[pick(rng, pool)], axis: null };
 }
@@ -355,7 +360,7 @@ function trapClimb(p, rng, raw, first, target, trapGoal, climb, budget, ceiling)
 // Real-engine replay
 // ---------------------------------------------------------------------------
 
-function toLevel(cand) {
+export function toLevel(cand) {
   const { ctx, pos } = cand;
   const W = ctx.W;
   const blocks = ctx.blocks.map((b, i) => {

@@ -136,6 +136,30 @@ export const SHAPES = Object.freeze([
 /** Keys of the shapes reserved for advanced realms — see `largeShapes`. */
 export const LARGE_SHAPES = new Set(['i4h', 'i4v', 'r6h', 'r6v']);
 
+/**
+ * Shapes that ENCLOSE a cell — cups, a cross, zigzags — for the worlds that play
+ * on interlocking (lab: `tools/lab-niveaux.mjs`). Not in `SHAPES`: that table
+ * feeds the editor's palette and the shipped worlds' pools, and neither changes
+ * until a world asks for these. A level stores its blocks' `cells` explicitly,
+ * so the engine and the renderer take any of them as they are.
+ *
+ * A cup is the point: a block resting in a U's hollow is held by it — the U
+ * cannot move towards its opening, nor sideways, until the block is out.
+ */
+export const EXTRA_SHAPES = Object.freeze({
+  u5up: [[0, 0], [2, 0], [0, 1], [1, 1], [2, 1]],
+  u5down: [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1]],
+  u5left: [[0, 0], [1, 0], [1, 1], [0, 2], [1, 2]],
+  u5right: [[0, 0], [1, 0], [0, 1], [0, 2], [1, 2]],
+  plus5: [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]],
+  s4h: [[1, 0], [2, 0], [0, 1], [1, 1]],
+  z4h: [[0, 0], [1, 0], [1, 1], [2, 1]],
+  s4v: [[0, 0], [0, 1], [1, 1], [1, 2]],
+  z4v: [[1, 0], [0, 1], [1, 1], [0, 2]],
+  l4: [[0, 0], [0, 1], [0, 2], [1, 2]],
+  j4: [[1, 0], [1, 1], [1, 2], [0, 2]],
+});
+
 let nextId = 1;
 
 export class Block {

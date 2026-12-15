@@ -30,6 +30,18 @@ export class Board {
     this.W = level.width;
     this.H = level.height;
     this.gates = level.gates.map((g) => ({ ...g }));
+    // A gate that rests after each use starts rested.
+    for (const g of this.gates) if (g.rest) { g.cool = 0; g.uses = 0; g.restK = 0; }
+    /**
+     * STRICT EXIT. A block leaves only if EVERY cell of it has a clear way out in a
+     * straight line, not just the cell in front. The classic rule looks one cell
+     * ahead, which is the whole story for a bar or a square and not for a piece with
+     * a ragged front (an L, an S, a U): its trailing cell can have a block on its
+     * way out while the piece goes through the gate all the same. Off by default —
+     * the shipped levels and their solver were built on the one-cell rule; the lab's
+     * levels turn it on.
+     */
+    this.strictExit = !!level.strictExit;
 
     this.blocks = new Map();
     for (const data of level.blocks) this.blocks.set(data.id, new Block(data));
@@ -40,6 +52,7 @@ export class Board {
     this.lastMovedId = null;   // block of the last gesture (see endGesture)
     this.timeRemaining = level.timeLimit;
     this.exited = [];          // ids that left, in order
+    this.lastColor = null;     // colour of the last block that left (chameleon gates wear it)
     this.gameState = GameState.PLAYING;
 
     /**
@@ -54,6 +67,7 @@ export class Board {
 
     this._occupancy = new Map();
     this._reindex();
+    this._press();
   }
 
   // --- Grid occupancy ------------------------------------------------------
@@ -235,8 +249,12 @@ export class Board {
     if (!this.pathClear(block, dx, dy)) return { ok: false, reason: 'occupied' };
 
     if (leaves) {
+      if (this.strictExit && !this.pathClearOut(block, dx, dy)) return { ok: false, reason: 'occupied' };
       const gate = this._gateFor(block, dx, dy);
-      if (!gate) return { ok: false, reason: 'wall' };
+      if (!gate) {
+        const shut = this._shutGateFor(block, dx, dy);
+        return shut ? { ok: false, reason: 'closed', gate: shut } : { ok: false, reason: 'wall' };
+      }
       return { ok: true, event: this._exit(block, gate, dx, dy) };
     }
 
@@ -256,13 +274,31 @@ export class Board {
       if (!to.moved) return { ok: false, reason: 'occupied' };
       block.x = to.x; block.y = to.y;
       this._reindex();
-      return { ok: true, event: { type: 'move', id, x: block.x, y: block.y } };
+      return { ok: true, event: { type: 'move', id, x: block.x, y: block.y, pressed: this._press() } };
     }
 
     block.x += dx;
     block.y += dy;
     this._reindex();
-    return { ok: true, event: { type: 'move', id, x: block.x, y: block.y } };
+    return { ok: true, event: { type: 'move', id, x: block.x, y: block.y, pressed: this._press() } };
+  }
+
+  /**
+   * Which plates have a block on them. A plate holds its gate open ONLY while
+   * something stands on it: step off and the gate shuts again, step back and it
+   * opens. Returns what just changed — `{opened, closed}`, gate indices — or null.
+   */
+  _press() {
+    let changed = null;
+    this.gates.forEach((g, i) => {
+      if (!g.plate) return;
+      const on = this._occupancy.has(this._key(g.plate.x, g.plate.y));
+      if (on === !!g.pressed) return;
+      g.pressed = on;
+      changed ||= { opened: [], closed: [] };
+      (on ? changed.opened : changed.closed).push(i);
+    });
+    return changed;
   }
 
   /**
@@ -281,6 +317,20 @@ export class Board {
   }
 
   /**
+   * Strict exit: does every cell of the block have a clear run to the edge of the
+   * grid, in this direction? (`pathClear` only looks at the first cell ahead.)
+   */
+  pathClearOut(block, dx, dy) {
+    for (const [x, y] of block.absolute()) {
+      for (let nx = x + dx, ny = y + dy; this.inside(nx, ny); nx += dx, ny += dy) {
+        const occupant = this._occupancy.get(this._key(nx, ny));
+        if (occupant !== undefined && occupant !== block.id) return false;
+      }
+    }
+    return true;
+  }
+
+  /**
    * Can this block actually exit in this direction? Combines the gate AND the
    * path. This is the method the solver and the generator must use, so that
    * they see exactly what the engine sees.
@@ -289,6 +339,7 @@ export class Board {
     if (!this.acceptsDirection(block, dx, dy)) return null;
     if (!block.absolute().some(([x, y]) => !this.inside(x + dx, y + dy))) return null;
     if (!this.pathClear(block, dx, dy)) return null;
+    if (this.strictExit && !this.pathClearOut(block, dx, dy)) return null;
     return this._gateFor(block, dx, dy);
   }
 
@@ -301,20 +352,72 @@ export class Board {
    * generator.
    */
   acceptsColor(gate, block) {
-    /**
-     * A SHUTTERED gate: closed until `opensAfter` blocks have left the grid.
-     *
-     * Checked before the colour, and before the joker's free pass — a joker
-     * leaves by any gate that is OPEN, and letting it through a shut one would
-     * make the whole mechanic a suggestion.
-     *
-     * The count is `exited.length`, which the solver's state key already
-     * distinguishes: two states holding the same blocks have necessarily seen
-     * the same number leave, so nothing had to be added to it.
-     */
+    return this.gateOpen(gate) && this._colourFits(gate, block);
+  }
+
+  /**
+   * Is this gate open right now?
+   *
+   * Checked before the colour, and before the joker's free pass — a joker leaves
+   * by any gate that is OPEN, and letting it through a shut one would make the
+   * whole mechanic a suggestion. Three reasons a gate can be shut:
+   *
+   *  - SHUTTERED (`opensAfter`): closed until that many blocks have left. The
+   *    count is `exited.length`, which the solver's state key already
+   *    distinguishes: two states holding the same blocks have necessarily seen
+   *    the same number leave, so nothing had to be added to it.
+   *  - PLATE (`plate: {x, y}`): open only while a block stands on that cell. The
+   *    block holding it down is a block that is NOT leaving yet — parking one on
+   *    purpose is the whole idea. Leave the plate and the gate shuts; come back and
+   *    it opens. Nothing is lost for good, so it never ends a level by itself.
+   *  - RESTING (`rest: [k, …]`): after a block leaves through it the gate shuts, and
+   *    opens again after k more gestures — k taken in turn from the list, so the
+   *    rest is uneven. Gestures, not seconds: nothing runs on a clock, and any
+   *    gesture will do, so a rested gate always comes back.
+   */
+  gateOpen(gate) {
     if (gate.opensAfter && this.exited.length < gate.opensAfter) return false;
+    if (gate.plate && !gate.pressed) return false;
+    if (gate.cool > 0) return false;
+    return true;
+  }
+
+  /** Gestures a resting gate still has to wait, 0 when it is open for that reason. */
+  restLeft(gate) { return gate.cool > 0 ? gate.cool : 0; }
+
+  /**
+   * The colours a gate takes right now. A CHAMELEON gate (`chameleon: true`) wears the
+   * colour of the LAST block that left the grid, by whatever gate — so what it lets
+   * out depends on what went before, and only exits change it: moving blocks about
+   * does nothing to it. Until something has left, and once no block of the colour it
+   * wears is left to use it, it goes back to its own colour.
+   *
+   * The return is what keeps a game with no defeat fair: a gate never stays on a
+   * colour nobody is waiting for. Whoever still needs it — a block of the gate's own
+   * colour, with no other way out — gets it back as soon as the colour it was
+   * wearing has run out.
+   *
+   * `lastColor` is part of the position (snapshot, solver key).
+   */
+  gateColors(gate) {
+    if (!gate.chameleon) return colorsOf(gate);
+    const c = this.lastColor;
+    if (c !== null && this._colourLeft(c)) return [c];
+    return [gate.color];
+  }
+
+  /** Is there still a block on the board that carries this colour? */
+  _colourLeft(c) {
+    for (const b of this.blocks.values()) {
+      if (b.kind !== KIND.WALL && b.kind !== KIND.JOKER && colorsOf(b).includes(c)) return true;
+    }
+    return false;
+  }
+
+  /** Does this gate's colour take this block, shut or not? */
+  _colourFits(gate, block) {
     if (block.kind === KIND.JOKER) return true;
-    const gateColors = colorsOf(gate);
+    const gateColors = this.gateColors(gate);
     return colorsOf(block).some((c) => gateColors.includes(c));
   }
 
@@ -347,12 +450,43 @@ export class Board {
     return null;
   }
 
+  /**
+   * A gate that WOULD take this block here if it were open — so the player can be
+   * told "shut" rather than "wall". Same test as `_gateFor`, minus the opening.
+   */
+  _shutGateFor(block, dx, dy) {
+    const side = dx === 1 ? 'right' : dx === -1 ? 'left' : dy === 1 ? 'bottom' : 'top';
+    const cells = block.absolute();
+    const flush =
+      side === 'right' ? Math.max(...cells.map((c) => c[0])) === this.W - 1 :
+      side === 'left' ? Math.min(...cells.map((c) => c[0])) === 0 :
+      side === 'bottom' ? Math.max(...cells.map((c) => c[1])) === this.H - 1 :
+      Math.min(...cells.map((c) => c[1])) === 0;
+    if (!flush) return null;
+    const across = side === 'left' || side === 'right' ? block.rows() : block.cols();
+    for (const gate of this.gates) {
+      if (gate.side !== side || this.gateOpen(gate) || !this._colourFits(gate, block)) continue;
+      if (across.every((v) => v >= gate.start && v < gate.start + gate.length)) return gate;
+    }
+    return null;
+  }
+
   _exit(block, gate, dx, dy) {
     this.blocks.delete(block.id);
     this.exited.push(block.id);
+    this.lastColor = colorsOf(block)[0];
     if (gate.capacity !== undefined) gate.capacity -= capacityCost(block);
+    // It rests: shut for the next k gestures. The gesture that took the block out
+    // ends by counting one down (see `endGesture`), hence the + 1.
+    if (gate.rest) {
+      const list = [].concat(gate.rest);
+      const k = list[gate.uses % list.length];
+      gate.uses++;
+      gate.restK = k;
+      gate.cool = k + 1;
+    }
     this._reindex();
-    return { type: 'exit', id: block.id, gate, dx, dy, remaining: this.remaining() };
+    return { type: 'exit', id: block.id, gate, dx, dy, remaining: this.remaining(), pressed: this._press() };
   }
 
   // --- Complete gesture ----------------------------------------------------
@@ -371,6 +505,7 @@ export class Board {
     // simply cannot go that way" apart from "something is in the way" —
     // only the former is worth explaining to the player.
     let blockedReason = null;
+    let blockedGate = null;
     for (let i = 0; i < maxSteps; i++) {
       const block = this.blocks.get(id);
       if (!block) break;
@@ -388,12 +523,13 @@ export class Board {
         const before = Math.abs(ex) + Math.abs(ey);
         const r = this.step(id, dx, dy);
         if (!r.ok) {
-          if (r.reason === 'rail' || r.reason === 'anchor' || r.reason === 'oneway') blockedReason = r.reason;
+          if (r.reason === 'rail' || r.reason === 'anchor' || r.reason === 'oneway' || r.reason === 'closed') blockedReason = r.reason;
+          if (r.reason === 'closed') blockedGate = r.gate;
           continue;
         }
         events.push(r.event);
         advanced = true;
-        if (r.event.type === 'exit') return { events, exited: true, blockedReason };
+        if (r.event.type === 'exit') return { events, exited: true, blockedReason, blockedGate };
 
         /**
          * A SLIDER cannot be stopped short, so it will happily overshoot the
@@ -408,13 +544,13 @@ export class Board {
         const now = this.blocks.get(id);
         if (now && now.kind === KIND.SLIDE) {
           const after = Math.abs(targetX - now.x) + Math.abs(targetY - now.y);
-          if (after >= before) return { events, exited: false, blockedReason };
+          if (after >= before) return { events, exited: false, blockedReason, blockedGate };
         }
         break;
       }
       if (!advanced) break;
     }
-    return { events, exited: false, blockedReason };
+    return { events, exited: false, blockedReason, blockedGate };
   }
 
   /**
@@ -429,7 +565,13 @@ export class Board {
   endGesture(hasMoved, id = null) {
     const events = [];
     if (!hasMoved) return events;
-    if (id === null || id !== this.lastMovedId) this.drags++;
+    const counted = id === null || id !== this.lastMovedId;
+    if (counted) this.drags++;
+    // A resting gate cools on EVERY gesture that moved something, the same block twice in a
+    // row included (unlike the move count above): with a single block left, the only gestures
+    // there are come from that block, and a gate that waited for "another block's" gesture
+    // would never reopen — a dead end in a game that has none.
+    for (const g of this.gates) if (g.cool > 0) g.cool--;
     this.lastMovedId = id;
     events.push(...this._collectUnlocks());
     this._settle(events);
@@ -483,6 +625,7 @@ export class Board {
     this.exited.push(id);
     this.lastMovedId = null;   // a hammer blow sits between two gestures
     this._reindex();
+    this._press();
     const events = this._collectUnlocks();
     this._settle(events);
     return { type: 'smash', id, events, remaining: this.remaining() };
@@ -505,12 +648,16 @@ export class Board {
     return {
       blocks: [...this.blocks.values()].map((b) => ({ b, x: b.x, y: b.y })),
       exited: [...this.exited],
+      lastColor: this.lastColor,
       moves: this.drags,
       lastMovedId: this.lastMovedId,
       state: this.gameState,
       // Gate capacity is consumed: without it in the snapshot, an undo would
       // give the block back but not its room in the gate.
       capacities: this.gates.map((g) => g.capacity),
+      cool: this.gates.map((g) => g.cool ?? 0),
+      uses: this.gates.map((g) => g.uses ?? 0),
+      restK: this.gates.map((g) => g.restK ?? 0),
     };
   }
 
@@ -518,11 +665,16 @@ export class Board {
     this.blocks.clear();
     for (const { b, x, y } of snap.blocks) { b.x = x; b.y = y; this.blocks.set(b.id, b); }
     this.exited = [...snap.exited];
+    this.lastColor = snap.lastColor ?? null;
     this.drags = snap.moves;
     this.lastMovedId = snap.lastMovedId ?? null;
     this.gameState = snap.state;
-    this.gates.forEach((g, i) => { g.capacity = snap.capacities[i]; });
+    this.gates.forEach((g, i) => {
+      g.capacity = snap.capacities[i];
+      if (g.rest) { g.cool = snap.cool?.[i] ?? 0; g.uses = snap.uses?.[i] ?? 0; g.restK = snap.restK?.[i] ?? 0; }
+    });
     this._reindex();
+    this._press();
   }
 
   /**

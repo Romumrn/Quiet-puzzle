@@ -136,7 +136,10 @@ const levelRow = (realmId) => (lv) => `  (${[
     // engine reads off the board belongs here — `oneWay` was left out once, and
     // every one-way world went online with no arrows at all.
     sqlJsonb({ gates: lv.gates, blocks: lv.blocks, solution: lv.solution,
-      ...(lv.oneWay?.length ? { oneWay: lv.oneWay } : {}) }),
+      ...(lv.oneWay?.length ? { oneWay: lv.oneWay } : {}),
+      // Worlds 50+: a block leaves only if its whole body has a clear run to the edge. Left out, the
+      // interlocking-shape worlds would be played with the old, looser exit.
+      ...(lv.strictExit ? { strictExit: true } : {}) }),
     `'published'`,
   ].join(', ')})`;
 

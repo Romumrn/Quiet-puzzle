@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Quiet Puzzle — Labo des nouveaux niveaux</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Outfit:wght@300;400;500&display=swap">
+  <link rel="stylesheet" href="styles/main.css">
+  <style>
+    /* Le labo n'a que ce qu'il faut pour jouer : un en-tête, la règle, le plateau. */
+    .lab-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .lab-head h1 { font: 500 17px/1.2 'Fraunces', serif; margin: 0; flex: 1; color: var(--ink); }
+    .lab-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; }
+    .lab-tabs button, .lab-actions button {
+      font: 400 13px/1 'Outfit', system-ui, sans-serif; color: var(--ink);
+      padding: 8px 12px; border-radius: 999px; cursor: pointer;
+      border: 1px solid hsl(var(--h) 30% 82%); background: hsl(var(--h) 40% 97%);
+    }
+    .lab-select { font: 400 14px/1 'Outfit', system-ui, sans-serif; color: var(--ink); width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid hsl(var(--h) 30% 82%); background: hsl(var(--h) 40% 97%); }
+    .lab-tabs.compact { gap: 4px; }
+    .lab-tabs.compact button { padding: 7px 0; width: calc((100% - 36px) / 10); font-size: 12px; }
+    .lab-tabs button.on { background: hsl(var(--h) 45% 62%); color: #fff; border-color: transparent; }
+    .lab-tabs button:disabled { opacity: .4; }
+    .lab-rule { font: 400 13px/1.45 'Outfit', system-ui, sans-serif; color: var(--ink-soft, var(--ink)); margin: 0 0 6px; }
+    .lab-meta { font: 400 11px/1.4 'Outfit', system-ui, sans-serif; color: var(--ink-faint); margin: 0 0 4px; }
+    .lab-actions { display: flex; gap: 8px; justify-content: center; padding-top: 10px; }
+    .lab-toast {
+      position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%);
+      background: hsl(var(--h) 30% 30% / .92); color: #fff; padding: 8px 14px; border-radius: 999px;
+      font: 400 13px/1 'Outfit', system-ui, sans-serif; opacity: 0; transition: opacity .25s; pointer-events: none;
+    }
+    .lab-toast.on { opacity: 1; }
+    #lab-hint[aria-busy] { opacity: .5; }
+    .lab-win {
+      position: absolute; inset: 0; display: none; place-items: center; z-index: 9;
+      background: hsl(var(--h) 40% 98% / .78);
+    }
+    .lab-win.on { display: grid; }
+    .lab-win div { text-align: center; font: 400 15px/1.5 'Outfit', system-ui, sans-serif; color: var(--ink); }
+    .lab-win b { display: block; font: 500 24px/1.2 'Fraunces', serif; margin-bottom: 6px; }
+    .lab-win button { margin-top: 12px; font-size: 14px; padding: 10px 18px; }
+  </style>
+</head>
+<body>
+  <div class="device" id="device">
+    <section class="screen active" id="screen-game">
+      <header class="lab-head">
+        <h1 id="lab-title">Labo</h1>
+        <span class="hud-stat"><span class="hud-label">Gestes</span><b id="lab-drags">0</b></span>
+      </header>
+      <nav class="lab-tabs" id="lab-worlds"></nav>
+      <nav class="lab-tabs" id="lab-levels"></nav>
+      <p class="lab-rule" id="lab-rule"></p>
+      <p class="lab-meta" id="lab-meta"></p>
+
+      <div class="board-wrap">
+        <div class="board" id="board">
+          <div class="grid-layer"></div>
+          <div class="gate-layer"></div>
+          <div class="block-layer"></div>
+          <div class="fx-layer"></div>
+        </div>
+      </div>
+
+      <div class="lab-actions">
+        <button id="lab-hint" aria-label="Indice">💡 Indice</button>
+        <button id="lab-undo">Annuler</button>
+        <button id="lab-restart">Recommencer</button>
+      </div>
+      <div class="lab-toast" id="lab-toast"></div>
+      <div class="lab-win" id="lab-win"><div><b>Gagné</b><span id="lab-win-text"></span><br><button id="lab-next">Niveau suivant</button></div></div>
+    </section>
+  </div>
+  <script type="module" src="src/lab/lab.js"></script>
+</body>
+</html>

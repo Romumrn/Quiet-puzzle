@@ -17,6 +17,7 @@
 import { newState, sideOf } from './engine.js';
 import { findSolution, solveParks, replay } from './solve.js';
 import { pathTo } from '../solver.js';
+import { makeEngine, DIRS as RULE_DIRS } from './newRules.js';
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
@@ -71,10 +72,79 @@ export function searchFrom(ctx, state, budget = LIVE_BUDGET) {
   return { status: 'ok', first: replay(ctx, state.pos, r.moves).steps[0] || null };
 }
 
+// ---------------------------------------------------------------------------------------------
+// The NEW rules (worlds 50+): strict exit, resting gates, plates, chameleon gates. The engine above
+// does not know them, so a hint or a verdict from it would be a guess — and a hint is never a guess.
+// These boards go through `newRules.js` instead (the engine that built and checked the levels).
+// ---------------------------------------------------------------------------------------------
+
+let hintPlan = [];   // the plan the bulb is following on the new rules: [{ step, s: position after it }]
+
+/** Does this board play by the new rules? */
+export const usesNewRules = (board) => board.strictExit || board.gates.some((g) => g.rest || g.plate || g.chameleon);
+
+/** The new engine's view of `board` as it stands: the level's own gates, and the position with the extras. */
+export function newRulesOf(board) {
+  const { ctx } = engineOf(board);
+  ctx.gates = board.level.gates.map((g) => ({ ...g }));
+  const n = ctx.blocks.length;
+  const rests = ctx.gates.map((g, k) => (g.rest ? k : -1)).filter((k) => k >= 0);
+  const chameleon = ctx.gates.some((g) => g.chameleon);
+  const state = new Int16Array(n + 2 * rests.length + (chameleon ? 1 : 0));
+  board.level.blocks.forEach((b, i) => {
+    const live = board.blocks.get(b.id);
+    state[i] = live ? live.y * board.W + live.x : -1;
+  });
+  rests.forEach((k, r) => {
+    const g = board.gates[k];
+    state[n + 2 * r] = g.cool || 0;
+    state[n + 2 * r + 1] = (g.uses || 0) % [].concat(g.rest).length;
+  });
+  if (chameleon) {
+    const c = board.lastColor;
+    state[n + 2 * rests.length] = c !== null && c !== undefined && board._colourLeft(c) ? c : -1;
+  }
+  return { ctx, state };
+}
+
+/** A step of the new engine, in the shape `toAdvice` reads. */
+function adviceStep(step) {
+  if (!step) return null;
+  if (!step.exit) return { type: 'park', i: step.i, to: step.to };
+  const [dx, dy] = RULE_DIRS[step.d];
+  return { type: 'exit', i: step.i, p: step.p, dx, dy, gate: step.gate };
+}
+
+/**
+ * The bulb's search on the new rules. A greedy search (weight 3) finds a win fast; if it visits the
+ * whole region without one, the position is proven lost. Out of budget proves nothing.
+ */
+export function searchNew(ctx, state, budget = LIVE_BUDGET) {
+  const eng = makeEngine(ctx);
+  let r = eng.search(state, { cap: budget, weight: 3, plan: true, approx: false });
+  // Out of budget proves nothing; a much greedier search often still finds a way (not the shortest).
+  if (!r.found && !r.exhausted) r = eng.search(state, { cap: budget, weight: 10, plan: true, approx: false });
+  if (r.found) return { status: 'ok', first: adviceStep(r.steps[0]), plan: r.steps.map((st) => ({ step: adviceStep(st), s: Array.from(st.s) })) };
+  return { status: r.exhausted ? 'dead' : 'unknown' };
+}
+
+/** The editor's verdict on the new rules: the fewest gestures when the budget allows, else any win. */
+export function gridVerdictNew(ctx, state, budget = EDITOR_BUDGET) {
+  const eng = makeEngine(ctx);
+  const playable = ctx.blocks.filter((b) => b.kind !== 'wall').length;
+  let r = eng.search(state, { cap: budget, weight: 1, approx: false });
+  const proven = r.found;
+  if (!r.found && !r.exhausted) r = eng.search(state, { cap: LIVE_BUDGET, weight: 3, approx: false });
+  if (r.exhausted) return { status: 'dead' };
+  if (!r.found) return { status: 'unknown' };
+  return { status: 'ok', proven, gestures: r.gestures, parks: r.gestures - playable };
+}
+
 /** Can the board still be cleared from here? true / false, or null when out of budget. */
 export function stillSolvable(board, budget = LIVE_BUDGET) {
-  const { ctx, state } = engineOf(board);
-  const r = searchFrom(ctx, state, budget);
+  const neu = usesNewRules(board);
+  const { ctx, state } = neu ? newRulesOf(board) : engineOf(board);
+  const r = neu ? searchNew(ctx, state, budget) : searchFrom(ctx, state, budget);
   return r.status === 'unknown' ? null : r.status === 'ok';
 }
 
@@ -126,11 +196,12 @@ export function gridVerdict(ctx, state, budget = EDITOR_BUDGET) {
 
 /** The verdict on a board the editor drew — in the worker, like the bulb. */
 export function checkGrid(board) {
+  if (usesNewRules(board)) { const { ctx, state } = newRulesOf(board); return run(ctx, state, 'gridNew'); }
   const { ctx, state } = engineOf(board);
   return run(ctx, state, 'grid');
 }
 
-const TASKS = { hint: searchFrom, grid: gridVerdict };
+const TASKS = { hint: searchFrom, grid: gridVerdict, hintNew: searchNew, gridNew: gridVerdictNew };
 
 let worker = null;
 let jobs = 0;
@@ -189,9 +260,20 @@ export async function askHint(board) {
     const ref = board.hint();
     if (ref) return { advice: ref };
   }
-  const { ctx, state } = engineOf(board);
-  const r = await run(ctx, state);
+  const neu = usesNewRules(board);
+  const { ctx, state } = neu ? newRulesOf(board) : engineOf(board);
+  // New rules: each search is greedy, so two searches from two neighbouring positions may disagree and a
+  // player who follows the bulb could be sent back and forth. A plan already found is followed while the
+  // player stays on it (or has just played its next step), and only searched again once they leave it.
+  if (neu) {
+    const k = hintPlan.findIndex((p) => p.s.length === state.length && p.s.every((v, j) => v === state[j]));
+    if (k >= 0 && hintPlan[k + 1]) { hintPlan = hintPlan.slice(k + 1); return { advice: toAdvice(board, hintPlan[0].step) }; }
+  }
+  const r = await run(ctx, state, neu ? 'hintNew' : 'hint');
   if (r.status === 'dead') return { dead: true };
-  if (r.status === 'ok') return { advice: r.first ? toAdvice(board, r.first) : null };
+  if (r.status === 'ok') {
+    if (neu) hintPlan = (r.plan || []).map((p) => ({ step: p.step, s: Int16Array.from(p.s) }));
+    return { advice: r.first ? toAdvice(board, r.first) : null };
+  }
   return { advice: null };
 }

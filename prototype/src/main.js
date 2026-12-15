@@ -278,7 +278,7 @@ const BRIEF_DECOR = 'branch petals';
  * relative to styles/main.css, where the variable is used.
  */
 function applyScenery(host, n) {
-  const branch = String(levels.realmOf(Math.max(1, n || 1)).id % 50 + 1).padStart(2, '0');
+  const branch = String(levels.realmOf(Math.max(1, n || 1)).id % 100 + 1).padStart(2, '0');
   host.style.setProperty('--brief-branch', `url('../images/branches/branche-${branch}.webp')`);
   host.dataset.decor = BRIEF_DECOR;
 }
