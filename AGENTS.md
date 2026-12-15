@@ -109,6 +109,15 @@ Supabase first, `prototype/levels/` as a seed.
 | Navigation and wiring across screens | `src/main.js` |
 | Styles | `styles/main.css` |
 
+### Marketing and store listing
+
+| Need | File | Reference |
+|---|---|---|
+| TikTok photo-mode slideshows (1080×1920 slides + caption per post, FR/EN) | `prototype/tools/slideshow.mjs`, texts in `prototype/tools/slideshow-texts.json` | `node tools/slideshow.mjs [--langs fr,en] [--only challenge,progression,mechanics,cozy] [--fresh]` → `media/slideshows/` (gitignored) with an `index.html` to review. Boards are real captures (game driven by `captures.mjs`, cached in the temp folder); one Chrome per level — a won level leaves progress behind. Add a language = add its block to the texts file |
+| Vertical short (1080×1920) for TikTok / Reels / Shorts | `prototype/tools/trailer.mjs --vertical [--clips sakura,forget-me-not]` | same filmed clips as the Play trailer, another layout (`LAYOUT`); output `media/store/<lang>/trailer-vertical.mp4`; `--stills` renders three PNGs without ffmpeg to check the layout |
+| Where we rank in Play search (history) | `tools/aso-rank.mjs` → `media/store/aso-rank.csv` | unofficial read of Play's search page, top ~30; run it a week after a listing change |
+| Store text proposals, keyword findings | `media/store/aso.md` | no paid keyword tool behind it — signs of demand, not volumes |
+
 ### Economy and monetization
 
 | Need | File | Reference |

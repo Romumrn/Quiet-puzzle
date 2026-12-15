@@ -22,6 +22,15 @@
 * Needs ffmpeg with libx264 (`FFMPEG=/path/to/ffmpeg` if not on PATH). The
 * filmed clips are kept in a temp folder between runs: `--reuse` films only
 * the clips missing.
+*
+* VERTICAL — `--vertical [--clips sakura,forget-me-not]` composes the same
+* clips as a 1080×1920 short for TikTok, Reels and Shorts, written to
+* media/store/<lang>/trailer-vertical.mp4: caption on top, phone below, both
+* inside the part of the screen the apps do not cover (nothing important above
+* ~150 px or under ~1480 px). Shorts keep people to the end only when they are
+* short — pick two or three clips. `--stills` renders three frames as PNGs
+* (trailer-still-N.png, in the same folder) instead of the film, to check a
+* layout without ffmpeg.
 */
 
 import { spawn } from 'node:child_process';
@@ -36,13 +45,16 @@ const OUTPUT = join(ROOT, '..', 'media', 'store');
 const WORK = join(tmpdir(), 'quiet-puzzle-trailer');
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
 const FPS = 30;
-const W = 1920, H = 1080;
 
 const args = process.argv.slice(2);
 const argOf = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
 const CAPTIONS = JSON.parse(readFileSync(join(ROOT, 'tools', 'trailer-captions.json'), 'utf8'));
 const LANGS = (argOf('--langs') ?? Object.keys(CAPTIONS).join(',')).split(',');
 const REUSE = args.includes('--reuse');
+const VERTICAL = args.includes('--vertical');
+const STILLS = args.includes('--stills');
+const ONLY_CLIPS = argOf('--clips')?.split(',') ?? null;
+const W = VERTICAL ? 1080 : 1920, H = VERTICAL ? 1920 : 1080;
 
 // ---------------------------------------------------------------------------
 // Pass 1 — the clips.
@@ -63,7 +75,7 @@ const CLIPS = [
   { name: 'forget-me-not', level: 69, hue: 200, caption: 'rules', skip: 9, film: { msPerCell: 85, pause: 120 } },
   { name: 'editor', editor: { level: 15, place: [4, 2, 9] }, hue: 145, caption: 'editor' },
   { name: 'worlds', map: true, hue: 30, caption: 'worlds' },
-];
+].filter((clip) => !ONLY_CLIPS || ONLY_CLIPS.includes(clip.name));
 
 /** Logs every sound the game plays, as wall-clock seconds (the screencast's clock). */
 const HOOK_SOUND = `(() => {
@@ -230,7 +242,15 @@ async function filmAll(lang) {
 
 const XFADE = 0.6;          // seconds two clips overlap, phone crossfading
 const OUTRO = 4.8;          // logo and tagline, after the last clip
-const PHONE_H = 930;
+const PHONE_H = VERTICAL ? 1180 : 930;
+
+/** Where things sit: beside the phone on a landscape film, above it on a vertical one. */
+const LAYOUT = VERTICAL
+  ? { phoneLeft: (phoneW) => (W - phoneW) / 2, phoneTop: 500, glow: [540, 1060],
+      brand: 'left:0;right:0;top:120px;justify-content:center',
+      cap: 'left:60px;top:225px;width:960px;text-align:center', h1: 70, p: 34 }
+  : { phoneLeft: (phoneW) => 1270 - phoneW / 2, phoneTop: (H - PHONE_H) / 2, glow: [1010, 540],
+      brand: 'left:150px;top:150px', cap: 'left:150px;top:380px;width:740px', h1: 76, p: 34 };
 
 /** Clips laid end to end on one timeline, with the frames and sounds they carry. */
 function timeline(lang) {
@@ -267,18 +287,18 @@ function stagePage(lang, scenes, total) {
 <style>
   html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;font-family:Outfit,'Noto Sans SC',sans-serif;color:#4a3542}
   #sky{position:absolute;inset:0}
-  #glow{position:absolute;left:1010px;top:540px;width:1300px;height:1300px;margin:-650px;border-radius:50%;
+  #glow{position:absolute;left:${LAYOUT.glow[0]}px;top:${LAYOUT.glow[1]}px;width:1300px;height:1300px;margin:-650px;border-radius:50%;
         background:radial-gradient(circle,rgba(255,255,255,.75) 0%,rgba(255,255,255,0) 62%)}
   .petal{position:absolute;left:0;top:0;width:22px;height:30px;will-change:transform}
   .petal svg{width:100%;height:100%;display:block}
-  .phone{position:absolute;left:${1270 - phoneW / 2}px;top:${(H - PHONE_H) / 2}px;width:${phoneW}px;height:${PHONE_H}px;border-radius:52px;overflow:hidden;
+  .phone{position:absolute;left:${LAYOUT.phoneLeft(phoneW)}px;top:${LAYOUT.phoneTop}px;width:${phoneW}px;height:${PHONE_H}px;border-radius:52px;overflow:hidden;
          box-shadow:0 40px 90px rgba(90,50,80,.30),0 0 0 11px #fff,0 0 0 12px rgba(90,50,80,.10);background:#fff}
   .phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
-  #brand{position:absolute;left:150px;top:150px;display:flex;align-items:center;gap:18px;font:600 34px Quicksand,sans-serif}
+  #brand{position:absolute;${LAYOUT.brand};display:flex;align-items:center;gap:18px;font:600 34px Quicksand,sans-serif}
   #brand img{width:64px;height:64px;border-radius:16px;box-shadow:0 8px 20px rgba(90,50,80,.18)}
-  .cap{position:absolute;left:150px;top:380px;width:740px}
-  .cap h1{font:500 76px/1.08 Fraunces,'Noto Sans SC',serif;margin:0 0 26px;letter-spacing:-.015em;text-wrap:balance}
-  .cap p{font:300 34px/1.35 Outfit,'Noto Sans SC',sans-serif;margin:0;color:#7a6070;text-wrap:balance}
+  .cap{position:absolute;${LAYOUT.cap}}
+  .cap h1{font:500 ${LAYOUT.h1}px/1.08 Fraunces,'Noto Sans SC',serif;margin:0 0 26px;letter-spacing:-.015em;text-wrap:balance}
+  .cap p{font:300 ${LAYOUT.p}px/1.35 Outfit,'Noto Sans SC',sans-serif;margin:0;color:#7a6070;text-wrap:balance}
   #outro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
   #outro img{width:230px;height:230px;border-radius:52px;box-shadow:0 30px 70px rgba(90,50,80,.25)}
   #outro h2{font:600 92px Quicksand,sans-serif;margin:46px 0 10px;letter-spacing:-.01em}
@@ -405,24 +425,43 @@ async function compose(s, lang) {
   await s.send('Page.setDocumentContent', { frameId: frame.result.frameTree.frame.id, html: stagePage(lang, scenes, total) });
   await s.evalJs('document.fonts.ready.then(() => new Promise(r => setTimeout(r, 600)))', true);
 
-  const silent = join(WORK, `video-${lang}.mp4`);
-  const enc = ffmpeg(['-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-y', silent], true);
-
-  const count = Math.ceil(total * FPS);
   const dataUrl = new Map();
   const load = (path) => {
     if (!dataUrl.has(path)) dataUrl.set(path, `data:image/jpeg;base64,${readFileSync(path).toString('base64')}`);
     return dataUrl.get(path);
   };
-  for (let i = 0; i < count; i++) {
-    const t = i / FPS;
+  /** The page as it looks at film time `t`. */
+  const showAt = async (t) => {
     for (const [k, sc] of scenes.entries()) {
       const local = t - sc.start;
       if (local < -XFADE || local > sc.dur + XFADE) continue;
       await s.evalJs(`window.setFrame(${k}, ${JSON.stringify(load(frameAt(sc, Math.max(0, local))))})`, true);
     }
     await s.evalJs(`window.render(${t})`);
+  };
+
+  const suffix = VERTICAL ? '-vertical' : '';
+  const dir = join(OUTPUT, lang);
+  mkdirSync(dir, { recursive: true });
+  if (STILLS) {
+    // A look at the layout: a clip's opening, the middle of the film, the end card.
+    const times = [scenes[0].start + 1.6, total / 2, total - 1.5];
+    for (const [i, t] of times.entries()) {
+      await showAt(t);
+      await s.screenshot(join(dir, `trailer${suffix}-still-${i + 1}.png`));
+    }
+    console.log(`  ${lang}: 3 stills in ${dir} (${total.toFixed(1)} s film)`);
+    return;
+  }
+
+  const silent = join(WORK, `video-${lang}${suffix}.mp4`);
+  const enc = ffmpeg(['-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-y', silent], true);
+
+  const count = Math.ceil(total * FPS);
+  for (let i = 0; i < count; i++) {
+    const t = i / FPS;
+    await showAt(t);
     const shot = await s.send('Page.captureScreenshot', { format: 'jpeg', quality: 94 });
     if (!enc.stdin.write(Buffer.from(shot.result.data, 'base64'))) await new Promise((r) => enc.stdin.once('drain', r));
     if (i % 150 === 0) process.stdout.write(`\r  ${lang}: ${Math.round(100 * i / count)}%`);
@@ -430,9 +469,7 @@ async function compose(s, lang) {
   enc.stdin.end();
   await enc.done;
 
-  const dir = join(OUTPUT, lang);
-  mkdirSync(dir, { recursive: true });
-  const out = join(dir, 'trailer.mp4');
+  const out = join(dir, `trailer${suffix}.mp4`);
   await ffmpeg(soundtrack(scenes, total, silent, out)).done;
   console.log(`\r  ${lang}: ${out} (${total.toFixed(1)} s)`);
 }
