@@ -18,10 +18,11 @@
  *
  * Exit codes: 0 done or nothing to do, 2 store version could not be read
  * (the page changed: nothing is touched), 3 build not live yet, 4 no token.
- * The token is the same personal access token as `publish-levels.mjs`.
+ * The token is the same personal access token as `publish-levels.mjs`, read
+ * from the environment or from `SUPABASE_TOKEN=...` in the git-ignored `.env`.
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,7 +30,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PROJECT = 'vwriqaufkrihmxrvykec';
 const SUPABASE = `https://${PROJECT}.supabase.co`;
 const APPLY = process.argv.includes('--apply');
-const TOKEN = process.env.SUPABASE_TOKEN;
+
+// A timer has no shell profile: SUPABASE_TOKEN may sit in the git-ignored .env.
+let TOKEN = process.env.SUPABASE_TOKEN;
+const envFile = join(ROOT, '.env');
+if (!TOKEN && existsSync(envFile)) {
+  TOKEN = readFileSync(envFile, 'utf8').match(/^\s*SUPABASE_TOKEN\s*=\s*["']?([^"'\s]+)/m)?.[1];
+}
 
 const gradle = readFileSync(join(ROOT, 'mobile/android/app/build.gradle'), 'utf8');
 const appId = gradle.match(/applicationId\s+"([^"]+)"/)[1];
