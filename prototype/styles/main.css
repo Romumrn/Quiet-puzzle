@@ -449,7 +449,7 @@ html.night .boot-veil-bar::after { background: rgba(230, 220, 235, 0.45); }
 
 /* Une branche par monde. La couleur change à chaque monde sur un cycle court
    de dix teintes — rose, violet, bleu, bleu ciel, vert, jaune, doré, orange,
-   rouge, blanc — soit neuf tours pour les quatre-vingt-dix mondes, le dernier
+   rouge, blanc — soit dix tours pour les cent mondes, le dernier
    revenant sur le rose du premier. `--papier` complète la hauteur sous
    l'image ; la teinte `--h` du monde suit le même cycle, réglée dans REALMS.
    La table de référence des trois est tools/mondes.py. */
@@ -543,6 +543,16 @@ html.night .boot-veil-bar::after { background: rgba(230, 220, 235, 0.45); }
 .realm:nth-child(88) { --branche: url('../images/branches/branche-88.webp'); --papier: #fae8da; }  /* Tiger Lily */
 .realm:nth-child(89) { --branche: url('../images/branches/branche-89.webp'); --papier: #fae6e4; }  /* Amaryllis */
 .realm:nth-child(90) { --branche: url('../images/branches/branche-90.webp'); --papier: #f6f2ec; }  /* White Camellia */
+.realm:nth-child(91) { --branche: url('../images/branches/branche-91.webp'); --papier: #f8eaee; }  /* Pink Carnation */
+.realm:nth-child(92) { --branche: url('../images/branches/branche-92.webp'); --papier: #f0e8f6; }  /* Violet Aster */
+.realm:nth-child(93) { --branche: url('../images/branches/branche-93.webp'); --papier: #e4e9f6; }  /* Columbine */
+.realm:nth-child(94) { --branche: url('../images/branches/branche-94.webp'); --papier: #e2eff7; }  /* Sky Scabious */
+.realm:nth-child(95) { --branche: url('../images/branches/branche-95.webp'); --papier: #e6f2e9; }  /* Oak Leaves */
+.realm:nth-child(96) { --branche: url('../images/branches/branche-96.webp'); --papier: #f7f3db; }  /* Lemon Branch */
+.realm:nth-child(97) { --branche: url('../images/branches/branche-97.webp'); --papier: #f6ecd6; }  /* Honeysuckle */
+.realm:nth-child(98) { --branche: url('../images/branches/branche-98.webp'); --papier: #fae8da; }  /* Orange Zinnia */
+.realm:nth-child(99) { --branche: url('../images/branches/branche-99.webp'); --papier: #fae6e4; }  /* Coral Blossom */
+.realm:nth-child(100) { --branche: url('../images/branches/branche-100.webp'); --papier: #f6f2ec; }  /* White Peony */
 
 .realm-label {
   display: flex; align-items: center; gap: 12px;

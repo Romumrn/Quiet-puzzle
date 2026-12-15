@@ -10,7 +10,7 @@
 # oiseau de paradis, bananier...), en gardant le même nom que REALMS et la
 # même teinte de papier que leur position dans le cycle.
 #
-# Les mondes 51 à 90 (sixième au neuvième tour) reviennent à de vraies fleurs
+# Les mondes 51 à 100 (sixième au dixième tour) reviennent à de vraies fleurs
 # précieuses et lumineuses (pois de senteur, clématite, pivoine, lotus...),
 # dessinées pleines et bien visibles, sur des feuilles vertes franches. Leur
 # sujet n'est plus « small X » comme plus haut : sur papier pâle (ciel, vert,
@@ -18,7 +18,7 @@
 # écrire « many clearly visible ... in full bloom », et dire la couleur franche
 # (bleu cobalt, vert foncé pour les blancs). Chaque ligne porte le texte exact
 # qui a donné l'image retenue ; ne le « corrigez » pas sans régénérer.
-# Les noms de 51 à 90 sont provisoires, tant que IDENTITY ne les a pas repris.
+# Les noms de 51 à 100 sont provisoires, tant que IDENTITY ne les a pas repris.
 #
 # À partir du 51, des insectes (papillons, abeilles, libellules, coccinelles)
 # volent autour des fleurs : c'est ce qui marque ce nouvel arc, les cinquante
@@ -188,6 +188,27 @@ MONDES = [
          "saturated crimson red pastel colours with fresh green", ROUGE),
     ("90", "White Camellia", "many clearly visible white camellia flowers in full bloom, layered petal blossoms with golden centres, with glossy dark green leaves",
          "white and deep green pastel colours", BLANC),
+    # — dixième tour : fin des cinquante mondes d'insectes (51 à 100) —
+    ("91", "Pink Carnation", "many clearly visible pink carnation flowers in full bloom, frilled petal blossoms with slender green leaves",
+         "soft rose and blush pink pastel colours with fresh green", ROSE),
+    ("92", "Violet Aster", "many clearly visible violet aster flowers in full bloom, daisy shaped blossoms with yellow centres and green leaves",
+         "soft violet and lilac pastel colours with fresh green", VIOLET),
+    ("93", "Columbine", "many clearly visible blue columbine flowers in full bloom, spurred bell shaped blossoms with lobed green leaves",
+         "delicate cornflower blue pastel colours with fresh green", BLEU),
+    ("94", "Sky Scabious", "many large bright blue scabious flowers, round pincushion blossoms of deep sky blue on thin stems, with green leaves",
+         "saturated sky blue and cobalt blue pastel colours with fresh green", CIEL),
+    ("95", "Oak Leaves", "many clearly visible oak leaves with deep lobes and small brown acorns, with dark green leaves",
+         "pale green and soft olive pastel colours", VERT),
+    ("96", "Lemon Branch", "many clearly visible yellow lemons hanging on a branch among small white blossoms, with glossy green leaves",
+         "saturated lemon yellow pastel colours with fresh green", JAUNE),
+    ("97", "Honeysuckle", "many large golden honeysuckle flowers, long tubular blossoms in clusters of deep golden yellow, with dark green leaves",
+         "saturated golden yellow and amber pastel colours with fresh green", DORE),
+    ("98", "Orange Zinnia", "many clearly visible orange zinnia flowers in full bloom, round layered blossoms with green leaves",
+         "soft orange and coral pastel colours with fresh green", ORANGE),
+    ("99", "Coral Blossom", "many clearly visible red cherries hanging in pairs on thin stalks, with green leaves",
+         "saturated crimson red pastel colours with fresh green", ROUGE),
+    ("100", "White Peony", "many clearly visible white peony flowers in full bloom, large layered blossoms with glossy dark green leaves",
+         "white and deep green pastel colours", BLANC),
 ]
 
 # Les insectes de chaque monde : [(nom du sprite, échelle), ...]. Les noms sont ceux de
@@ -215,4 +236,9 @@ INSECTES = {
     "78": [("G", 1), ("G", .62)],             "88": [("G", 1), ("G", .62)],
     "79": [("E", 1.3), ("E", 1), ("E", .8)],  "89": [("H", 1), ("E", 1), ("E", .8)],
     "80": [("I", 1), ("I", .62)],             "90": [("I", 1), ("I", .62)],
+    "91": [("A", 1), ("S", .62)],             "96": [("L", 1), ("F", .62)],
+    "92": [("J", 1), ("R", .62)],             "97": [("F2", 1), ("B", .62)],
+    "93": [("M", 1), ("C", .62)],             "98": [("G", 1), ("G", .62)],
+    "94": [("D", 1), ("C", .62)],             "99": [("E", 1.3), ("H", .7), ("E", .8)],
+    "95": [("K", 1), ("E", 1), ("E", .8)],    "100": [("I", 1), ("I", .62)],
 }
