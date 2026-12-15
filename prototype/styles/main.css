@@ -449,7 +449,7 @@ html.night .boot-veil-bar::after { background: rgba(230, 220, 235, 0.45); }
 
 /* Une branche par monde. La couleur change à chaque monde sur un cycle court
    de dix teintes — rose, violet, bleu, bleu ciel, vert, jaune, doré, orange,
-   rouge, blanc — soit trois tours pour les trente mondes, le dernier
+   rouge, blanc — soit dix tours pour les cent mondes, le dernier
    revenant sur le rose du premier. `--papier` complète la hauteur sous
    l'image ; la teinte `--h` du monde suit le même cycle, réglée dans REALMS.
    La table de référence des trois est tools/mondes.py. */
@@ -503,6 +503,56 @@ html.night .boot-veil-bar::after { background: rgba(230, 220, 235, 0.45); }
 .realm:nth-child(48) { --branche: url('../images/branches/branche-48.webp'); --papier: #fae8da; }  /* Cinder Rowan */
 .realm:nth-child(49) { --branche: url('../images/branches/branche-49.webp'); --papier: #fae6e4; }  /* Crimson Yew */
 .realm:nth-child(50) { --branche: url('../images/branches/branche-50.webp'); --papier: #f6f2ec; }  /* Last Light */
+.realm:nth-child(51) { --branche: url('../images/branches/branche-51.webp'); --papier: #f8eaee; }  /* Sweet Pea */
+.realm:nth-child(52) { --branche: url('../images/branches/branche-52.webp'); --papier: #f0e8f6; }  /* Violet Clematis */
+.realm:nth-child(53) { --branche: url('../images/branches/branche-53.webp'); --papier: #e4e9f6; }  /* Delphinium Blue */
+.realm:nth-child(54) { --branche: url('../images/branches/branche-54.webp'); --papier: #e2eff7; }  /* Bluebell Wood */
+.realm:nth-child(55) { --branche: url('../images/branches/branche-55.webp'); --papier: #e6f2e9; }  /* Hop Garden */
+.realm:nth-child(56) { --branche: url('../images/branches/branche-56.webp'); --papier: #f7f3db; }  /* Butter Freesia */
+.realm:nth-child(57) { --branche: url('../images/branches/branche-57.webp'); --papier: #f6ecd6; }  /* Golden Ranunculus */
+.realm:nth-child(58) { --branche: url('../images/branches/branche-58.webp'); --papier: #fae8da; }  /* Nasturtium Glow */
+.realm:nth-child(59) { --branche: url('../images/branches/branche-59.webp'); --papier: #fae6e4; }  /* Scarlet Poppy */
+.realm:nth-child(60) { --branche: url('../images/branches/branche-60.webp'); --papier: #f6f2ec; }  /* White Gardenia */
+.realm:nth-child(61) { --branche: url('../images/branches/branche-61.webp'); --papier: #f8eaee; }  /* Silk Peony */
+.realm:nth-child(62) { --branche: url('../images/branches/branche-62.webp'); --papier: #f0e8f6; }  /* Plum Anemone */
+.realm:nth-child(63) { --branche: url('../images/branches/branche-63.webp'); --papier: #e4e9f6; }  /* Indigo Iris */
+.realm:nth-child(64) { --branche: url('../images/branches/branche-64.webp'); --papier: #e2eff7; }  /* Grape Hyacinth */
+.realm:nth-child(65) { --branche: url('../images/branches/branche-65.webp'); --papier: #e6f2e9; }  /* Celadon Hellebore */
+.realm:nth-child(66) { --branche: url('../images/branches/branche-66.webp'); --papier: #f7f3db; }  /* Spring Daffodil */
+.realm:nth-child(67) { --branche: url('../images/branches/branche-67.webp'); --papier: #f6ecd6; }  /* Sunflower Field */
+.realm:nth-child(68) { --branche: url('../images/branches/branche-68.webp'); --papier: #fae8da; }  /* Coral Dahlia */
+.realm:nth-child(69) { --branche: url('../images/branches/branche-69.webp'); --papier: #fae6e4; }  /* Velvet Rose */
+.realm:nth-child(70) { --branche: url('../images/branches/branche-70.webp'); --papier: #f6f2ec; }  /* White Lotus */
+.realm:nth-child(71) { --branche: url('../images/branches/branche-71.webp'); --papier: #f8eaee; }  /* Pink Magnolia */
+.realm:nth-child(72) { --branche: url('../images/branches/branche-72.webp'); --papier: #f0e8f6; }  /* Pansy */
+.realm:nth-child(73) { --branche: url('../images/branches/branche-73.webp'); --papier: #e4e9f6; }  /* Blue Poppy */
+.realm:nth-child(74) { --branche: url('../images/branches/branche-74.webp'); --papier: #e2eff7; }  /* Chicory */
+.realm:nth-child(75) { --branche: url('../images/branches/branche-75.webp'); --papier: #e6f2e9; }  /* Olive Grove */
+.realm:nth-child(76) { --branche: url('../images/branches/branche-76.webp'); --papier: #f7f3db; }  /* Forsythia */
+.realm:nth-child(77) { --branche: url('../images/branches/branche-77.webp'); --papier: #f6ecd6; }  /* Golden Chain */
+.realm:nth-child(78) { --branche: url('../images/branches/branche-78.webp'); --papier: #fae8da; }  /* Marigold */
+.realm:nth-child(79) { --branche: url('../images/branches/branche-79.webp'); --papier: #fae6e4; }  /* Red Tulip */
+.realm:nth-child(80) { --branche: url('../images/branches/branche-80.webp'); --papier: #f6f2ec; }  /* White Jasmine */
+.realm:nth-child(81) { --branche: url('../images/branches/branche-81.webp'); --papier: #f8eaee; }  /* Pink Cosmos */
+.realm:nth-child(82) { --branche: url('../images/branches/branche-82.webp'); --papier: #f0e8f6; }  /* Crocus */
+.realm:nth-child(83) { --branche: url('../images/branches/branche-83.webp'); --papier: #e4e9f6; }  /* Lupin */
+.realm:nth-child(84) { --branche: url('../images/branches/branche-84.webp'); --papier: #e2eff7; }  /* Blue Sage */
+.realm:nth-child(85) { --branche: url('../images/branches/branche-85.webp'); --papier: #e6f2e9; }  /* Ivy */
+.realm:nth-child(86) { --branche: url('../images/branches/branche-86.webp'); --papier: #f7f3db; }  /* Buttercup */
+.realm:nth-child(87) { --branche: url('../images/branches/branche-87.webp'); --papier: #f6ecd6; }  /* Rudbeckia */
+.realm:nth-child(88) { --branche: url('../images/branches/branche-88.webp'); --papier: #fae8da; }  /* Tiger Lily */
+.realm:nth-child(89) { --branche: url('../images/branches/branche-89.webp'); --papier: #fae6e4; }  /* Amaryllis */
+.realm:nth-child(90) { --branche: url('../images/branches/branche-90.webp'); --papier: #f6f2ec; }  /* White Camellia */
+.realm:nth-child(91) { --branche: url('../images/branches/branche-91.webp'); --papier: #f8eaee; }  /* Pink Carnation */
+.realm:nth-child(92) { --branche: url('../images/branches/branche-92.webp'); --papier: #f0e8f6; }  /* Violet Aster */
+.realm:nth-child(93) { --branche: url('../images/branches/branche-93.webp'); --papier: #e4e9f6; }  /* Columbine */
+.realm:nth-child(94) { --branche: url('../images/branches/branche-94.webp'); --papier: #e2eff7; }  /* Sky Scabious */
+.realm:nth-child(95) { --branche: url('../images/branches/branche-95.webp'); --papier: #e6f2e9; }  /* Oak Leaves */
+.realm:nth-child(96) { --branche: url('../images/branches/branche-96.webp'); --papier: #f7f3db; }  /* Lemon Branch */
+.realm:nth-child(97) { --branche: url('../images/branches/branche-97.webp'); --papier: #f6ecd6; }  /* Honeysuckle */
+.realm:nth-child(98) { --branche: url('../images/branches/branche-98.webp'); --papier: #fae8da; }  /* Orange Zinnia */
+.realm:nth-child(99) { --branche: url('../images/branches/branche-99.webp'); --papier: #fae6e4; }  /* Coral Blossom */
+.realm:nth-child(100) { --branche: url('../images/branches/branche-100.webp'); --papier: #f6f2ec; }  /* White Peony */
 
 .realm-label {
   display: flex; align-items: center; gap: 12px;
@@ -904,6 +954,15 @@ html.night .boot-veil-bar::after { background: rgba(230, 220, 235, 0.45); }
 .block-cell.e-l { --lum-l: rgba(255, 255, 255, 0.18); }
 .block-cell.e-b { --omb-b: rgba(98, 74, 106, 0.15); }
 .block-cell.e-r { --omb-r: rgba(98, 74, 106, 0.08); }
+/* Pièces à creux (U, L, zigzag, croix) : même matière et même ombre que les autres blocs.
+   Deux retouches seulement. Les cases se recouvrent d'un demi-pixel (pas de fil clair entre
+   deux cases). Et une arête latérale dont le tracé s'arrête sur un angle rentrant (le creux d'un U,
+   le coude d'un L) ne dessine pas son relief : coupé net, il laissait un trait vertical
+   dans le creux. */
+.block-shaped .block-cell.n-r { width: calc(var(--cell) + 1px); }
+.block-shaped .block-cell.n-b { height: calc(var(--cell) + 1px); }
+.block-shaped .block-cell.no-l { --lum-l: transparent !important; }
+.block-shaped .block-cell.no-r { --omb-r: transparent !important; }
 /* Marque d'un bloc : cadenas, décompte, « ×2 », glyphe de famille. Ses
    dimensions viennent de boardView (`_boiteMarque`) — la boîte du bloc entier
    quand son centre tombe dans la forme, une case sinon. Elle ne dessine rien
@@ -2474,3 +2533,204 @@ html.night .user-action { border-color: hsl(var(--h) 34% 36%); }
 .admin-day-date { font-weight: 500; }
 .admin-day-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-day-by { color: var(--ink-faint); font-size: 11px; }
+
+/* ==========================================================================
+   Portes qui se reposent, plaques de pression, portes caméléon (labo)
+   ========================================================================== */
+
+.gate-rest, .gate-plated, .gate-chameleon {
+  transition: opacity .6s ease, filter .6s ease, background-color 1s ease;
+}
+/* Une porte fermée par son repos ou par sa plaque : même voile que la porte
+   retardée, plus des hachures — on lit « fermée » avant de lire pourquoi. */
+.gate.gate-veil { opacity: .4; filter: saturate(.35); }
+.gate.gate-veil::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,.7) 0 2.5px, transparent 2.5px 6px);
+}
+/* Au repos, la porte se réveille peu à peu : le voile s'amincit à chaque geste. */
+.gate.gate-rest.gate-veil {
+  opacity: 1; filter: none;
+  background: color-mix(in srgb, var(--tile) calc(30% + 40% * var(--wake, 0)), transparent);
+}
+.gate.gate-rest.gate-veil .gate-arrow { opacity: calc(.25 + .6 * var(--wake, 0)); }
+
+/* La plaque : un rond en pointillés sur la grille, de la couleur de sa porte et
+   de sa flèche. Un bloc dessus, le rond devient plein ; le bloc part, il redevient
+   en pointillés. */
+.plate {
+  position: absolute; width: var(--cell); height: var(--cell);
+  display: grid; place-items: center; pointer-events: none;
+}
+.plate i {
+  width: 64%; height: 64%; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 2.5px dashed var(--tile);
+  background: color-mix(in srgb, var(--tile) 16%, transparent);
+  color: var(--tile); font: normal calc(var(--cell) * .24)/1 system-ui, sans-serif;
+  transition: background .5s ease, border-color .5s ease;
+}
+.plate-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+/* Tenue : le rond se pleine bordure, sans remplissage — il se pose sur le bloc qui la tient. */
+.plate.pressed i {
+  border-style: solid; background: transparent;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.75), inset 0 0 0 2px rgba(255,255,255,.75);
+}
+.plate.just-pressed i { animation: plate-pop .8s ease-out; }
+@keyframes plate-pop { 0% { transform: scale(1); } 30% { transform: scale(1.35); box-shadow: 0 0 0 8px color-mix(in srgb, var(--tile) 30%, transparent); } 100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; } }
+.gate.just-pressed { animation: gate-wake .8s ease-out; }
+@keyframes gate-wake { 0% { filter: brightness(1.6); } 100% { filter: none; } }
+
+/* La porte caméléon : elle porte la couleur du dernier bloc sorti et glisse de l'une à l'autre
+   (son habillage multicolore : lab-looks.css). */
+.gate.gate-turned { animation: gate-turned 1.2s ease-out; }
+@keyframes gate-turned {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tile) 0%, transparent); }
+  35%  { box-shadow: 0 0 12px 3px color-mix(in srgb, var(--tile) 55%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tile) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate.just-pressed i, .gate.just-pressed, .gate.gate-turned { animation: none; }
+}
+
+/* ==========================================================================
+   Labo — l'habillage des trois mécaniques, tel que choisi sur la page d'essai :
+   portes qui se reposent = givre (et des « z » quand elles dorment), portes
+   caméléon = écailles, plaques = ondes. Règle commune : la lumière est CONSTANTE,
+   elle scintille pendant tout le temps où l'on voit la porte ou la plaque.
+   Quand ce sera promu en monde, ce fichier rejoint main.css.
+   ========================================================================== */
+
+/* ---------- Matière commune ---------- */
+
+.gate-fx { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.gate-fx::before, .gate-fx::after { content: ''; position: absolute; pointer-events: none; }
+.gate-fx u {
+  position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
+  opacity: 0; pointer-events: none; text-decoration: none;
+  background:
+    radial-gradient(circle, #fff 0 20%, rgba(255,255,255,0) 62%),
+    linear-gradient(#fff, #fff) center / 1.4px 100% no-repeat,
+    linear-gradient(#fff, #fff) center / 100% 1.4px no-repeat;
+}
+.gate-top .gate-fx u, .gate-bottom .gate-fx u { left: var(--p); top: var(--q); }
+.gate-left .gate-fx u, .gate-right .gate-fx u { top: var(--p); left: var(--q); }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0;   scale: .3; rotate: 0deg; }
+  42%, 58% { opacity: 1;   scale: 1;  rotate: 45deg; }
+}
+
+.plate { isolation: isolate; }
+/* La plaque : deux ondes qui partent d'elle en continu (voir plus bas). */
+.plate-wave { position: absolute; pointer-events: none; opacity: 0; width: 70%; height: 70%; left: 15%; top: 15%; border-radius: 50%; }
+
+/* ======================================================================
+   PORTES QUI SE REPOSENT — le givre
+   Éveillée, la porte garde un givre discret (reflet léger, quelques étoiles) ; endormie, plus
+   de givre : le voile et des « z » qui s'envolent.
+   ====================================================================== */
+
+.gate-rest.gate-veil::after { display: none; }
+/* Givre discret : quelques étoiles froides et un reflet très léger, seulement quand la porte
+   est réveillée. Quand elle dort, plus de givre — le voile de main.css et les « z » suffisent. */
+.gate-rest .gate-fx u { animation: twinkle var(--t, 3s) ease-in-out var(--d, 0s) infinite; width: 8px; height: 8px; margin: -4px 0 0 -4px; }
+.gate-rest .gate-fx::before { display: none; }
+.gate-rest .gate-fx::after {
+  inset: 0; opacity: .4;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.75) 50%, transparent 60%) 120% 0 / 300% 100%;
+  animation: glint 5.5s ease-in-out infinite;
+}
+.gate-rest .gate-fx u:nth-of-type(n+3) { display: none; }
+.gate-rest .gate-fx u { filter: opacity(.7); }
+.gate-rest.gate-veil .gate-fx { display: none; }
+@keyframes glint { 0% { background-position: 120% 0; } 62%, 100% { background-position: -60% 0; } }
+
+/* Zzz : des groupes de trois « z » (comme l'emoji 💤, le plus gros en bas à gauche) qui
+   surgissent n'importe où sur la porte tant qu'elle dort (voilée), puis s'effacent et
+   reviennent ailleurs. Le déplacement au hasard se fait en JS à chaque tour (`.zg`). */
+.gate-zzz { position: absolute; inset: 0; pointer-events: none; display: none; }
+.gate-rest.gate-veil .gate-zzz { display: block; }
+.gate-zzz .zg {
+  position: absolute; left: var(--gx, 30%); top: var(--gy, 50%); width: 0; height: 0;
+  animation: zgroup 4.6s linear var(--o, 0s) infinite;
+}
+@keyframes zgroup { from { opacity: 1; } to { opacity: 1; } }
+.gate-zzz i {
+  position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; font-style: italic;
+  font: italic 600 14px/1 'Fraunces', Georgia, serif;
+  color: color-mix(in srgb, var(--tile) 55%, #3b4a78);
+  text-shadow: 0 0 3px rgba(255,255,255,.9);
+  animation: zpop 4.6s ease-out calc(var(--o, 0s) + var(--zd, 0s)) infinite;
+}
+.gate-zzz i:nth-child(1) { --zd: 0s;   --zx: -6px; --zy: 2px;   font-size: 15px; }
+.gate-zzz i:nth-child(2) { --zd: .45s; --zx: 5px;  --zy: -8px;  font-size: 11px; }
+.gate-zzz i:nth-child(3) { --zd: .9s;  --zx: 13px; --zy: -16px; font-size: 8px; }
+@keyframes zpop {
+  0%   { opacity: 0;   transform: translate(var(--zx), calc(var(--zy) + 5px)) scale(.5); }
+  8%   { opacity: .95; transform: translate(var(--zx), var(--zy)) scale(1); }
+  62%  { opacity: .85; transform: translate(var(--zx), calc(var(--zy) - 3px)) scale(1); }
+  80%  { opacity: 0;   transform: translate(var(--zx), calc(var(--zy) - 6px)) scale(1); }
+  100% { opacity: 0; }
+}
+
+/* ======================================================================
+   PLAQUES DE PRESSION — les ondes
+   La plaque émet des ondes douces, en continu, comme un phare. Tenue, elle passe en anneau
+   plein lumineux et les ondes continuent. La porte voilée respire au rythme des ondes.
+   ====================================================================== */
+
+.gate-plated.gate-veil { opacity: 1; filter: none; background: color-mix(in srgb, var(--tile) 34%, transparent); animation: gate-breath 3.2s ease-in-out infinite; }
+.gate-plated.gate-veil::after { display: none; }
+.gate-plated:not(.gate-veil) { animation: halo-gate 3.2s ease-in-out infinite; }
+.plate i { width: 70%; height: 70%; border-width: 3px; background: color-mix(in srgb, var(--tile) 24%, transparent); }
+.plate-wave { border: 2px solid var(--tile); animation: wave 3.2s ease-out infinite; }
+.plate-wave.w2 { animation-delay: -1.6s; }
+@keyframes wave {
+  0%   { opacity: .8; transform: scale(.9); }
+  100% { opacity: 0;  transform: scale(2.3); }
+}
+.plate.pressed .plate-wave { border-color: #fff; animation-duration: 2.2s; }
+@keyframes gate-breath {
+  0%, 100% { background-color: color-mix(in srgb, var(--tile) 26%, transparent); box-shadow: 0 0 0 0 transparent; }
+  50%      { background-color: color-mix(in srgb, var(--tile) 52%, transparent); box-shadow: 0 0 10px 1px color-mix(in srgb, var(--tile) 50%, transparent); }
+}
+@keyframes halo-gate {
+  0%, 100% { box-shadow: 0 0 3px 0 color-mix(in srgb, var(--tile) 30%, transparent); }
+  50%      { box-shadow: 0 0 11px 2px color-mix(in srgb, var(--tile) 62%, transparent); }
+}
+
+/* ======================================================================
+   PORTES CAMÉLÉON — les écailles
+   Une trame d'écailles minuscules prend les couleurs du niveau et miroite ; à l'ouverture
+   du niveau (3,8 s) et à chaque changement (1,9 s) — `.gate-flow` — la vague passe, puis
+   tout se calme sur la couleur du moment.
+   ====================================================================== */
+
+.gate-chameleon::before { display: none; }
+.gate-chameleon .gate-fx::before {
+  inset: 0; opacity: .38; transition: opacity 1.8s ease;
+  background: linear-gradient(100deg, var(--chroma)) 0 0 / 300% 100%;
+  -webkit-mask: radial-gradient(circle 1.5px at 25% 25%, #000 96%, transparent) 0 0 / 5px 5px, radial-gradient(circle 1.5px at 75% 75%, #000 96%, transparent) 0 0 / 5px 5px;
+          mask: radial-gradient(circle 1.5px at 25% 25%, #000 96%, transparent) 0 0 / 5px 5px, radial-gradient(circle 1.5px at 75% 75%, #000 96%, transparent) 0 0 / 5px 5px;
+  animation: chroma-flow 10s linear infinite;
+}
+.gate-chameleon.gate-flow .gate-fx::before { opacity: 1; transition-duration: .5s; animation-duration: 2.8s; }
+.gate-chameleon .gate-fx::after {
+  inset: 0; opacity: .5;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.55) 50%, transparent 60%) 120% 0 / 300% 100%;
+  animation: glint 7s ease-in-out infinite;
+}
+/* Le dégradé fait 300 % de la porte et finit sur sa première couleur : 150 % de position = un tour exact. */
+@keyframes chroma-flow { from { background-position: 0 0; } to { background-position: 150% 0; } }
+
+/* ---------- Mouvement réduit : la lumière reste, elle ne bouge plus ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .gate-fx u, .plate-wave, .gate-fx::before, .gate-fx::after, .gate-zzz i, .gate-zzz .zg, .gate-plated { animation: none !important; }
+  .gate-fx u { opacity: .7; scale: .8; }
+  .gate-zzz i { opacity: .8; transform: translate(var(--zx), var(--zy)); }
+  .plate-wave { opacity: .35; }
+}
+
+/* La flèche reste lisible par-dessus tout ce qui passe sur la porte. */
+.gate-rest .gate-arrow, .gate-plated .gate-arrow, .gate-chameleon .gate-arrow { position: relative; z-index: 2; }

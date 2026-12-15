@@ -355,6 +355,117 @@ console.log('\n== Portes et couleurs ==');
     capacitesMixtes.length === 0, capacitesMixtes.slice(0, 5).join(', '));
 }
 
+console.log('\n== Portes du labo : qui se reposent, plaques, caméléon, sortie stricte ==');
+{
+  const { EXTRA_SHAPES } = await import('../src/core/block.js');
+  const grille = (gates, blocks, extra = {}) => ({ width: 4, height: 3, gates, blocks, moveLimit: 99, timeLimit: 99, starDrags: [1, 1], ...extra });
+  const bloc = (id, color, x, y) => ({ id, color, cells: [[0, 0]], x, y, kind: 'normal', axis: null, dir: null });
+
+  // Porte qui se repose : fermée pour les k gestes qui suivent une sortie, k pris à tour de rôle.
+  {
+    const gates = [{ side: 'right', start: 0, length: 1, color: 0, rest: [2, 3] }];
+    const b = new Board(grille(gates, [bloc(1, 0, 3, 0), bloc(2, 0, 0, 1), bloc(3, 0, 0, 2), bloc(4, 0, 1, 2), bloc(5, 0, 2, 0)]));
+    const g = b.gates[0];
+    check('une porte qui se repose est ouverte au départ', b.gateOpen(g));
+    b.step(1, 1, 0); b.endGesture(true, 1);
+    check('… elle se ferme à la sortie, pour 2 gestes', !b.gateOpen(g) && b.restLeft(g) === 2, `reste ${b.restLeft(g)}`);
+    b.step(2, 0, 1); b.endGesture(true, 2);
+    check('… un geste de moins après un geste', b.restLeft(g) === 1 && !b.gateOpen(g));
+    b.step(5, 1, 0);
+    const r = b.step(5, 1, 0);
+    check('un bloc devant une porte au repos est refusé pour « fermée », pas « mur »', !r.ok && r.reason === 'closed' && r.gate === g, r.reason);
+    b.step(3, 0, -1); b.endGesture(true, 3);
+    check('… et elle rouvre quand le repos est écoulé', b.gateOpen(g));
+    // Deuxième sortie : le repos suivant de la liste, 3.
+    const c = new Board(grille(gates, [bloc(1, 0, 3, 0), bloc(2, 0, 3, 1)]));
+    c.step(1, 1, 0); c.endGesture(true, 1); c.step(2, 0, -1); c.endGesture(true, 2); c.step(2, 0, 1); c.endGesture(true, 2);
+    c.step(2, 0, -1); c.endGesture(true, 2); c.step(2, 0, 1); c.endGesture(true, 2);
+    check('chaque geste fait fondre le repos, même répété sur le même bloc (sinon un dernier bloc seul ne rouvrirait jamais la porte)', c.restLeft(c.gates[0]) === 0 && c.gateOpen(c.gates[0]), `reste ${c.restLeft(c.gates[0])}`);
+    // Le dernier bloc, seul, finit toujours par rouvrir la porte qui se repose.
+    const e = new Board(grille([{ side: 'right', start: 0, length: 1, color: 0, rest: [3] }], [bloc(1, 0, 3, 0), bloc(2, 0, 0, 0)]));
+    e.step(1, 1, 0); e.endGesture(true, 1);
+    for (let k = 0; k < 4 && !e.gateOpen(e.gates[0]); k++) { e.step(2, 0, 1); e.endGesture(true, 2); e.step(2, 0, -1); e.endGesture(true, 2); }
+    check('un bloc seul qui bouge sans cesse rouvre la porte au repos', e.gateOpen(e.gates[0]));
+    // annuler rend le repos
+    const d = new Board(grille(gates, [bloc(1, 0, 3, 0), bloc(2, 0, 0, 2)]));
+    const avant = d.snapshot();
+    d.step(1, 1, 0); d.endGesture(true, 1);
+    d.restore(avant);
+    check('annuler une sortie rouvre la porte', d.gateOpen(d.gates[0]) && d.restLeft(d.gates[0]) === 0);
+  }
+
+  // Plaque : porte ouverte SEULEMENT tant qu’un bloc est sur la plaque.
+  {
+    const gates = [{ side: 'right', start: 0, length: 1, color: 0, plate: { x: 1, y: 2 } }];
+    const b = new Board(grille(gates, [bloc(1, 0, 3, 0), bloc(2, 1, 1, 1)]));
+    check('une porte à plaque est fermée au départ', !b.gateOpen(b.gates[0]) && b.step(1, 1, 0).reason === 'closed');
+    const avant = b.snapshot();
+    const r = b.step(2, 0, 1);
+    check('marcher sur la plaque l’annonce (event.pressed.opened)', r.ok && r.event.pressed?.opened?.[0] === 0);
+    check('… et ouvre la porte', b.gateOpen(b.gates[0]));
+    const q = b.step(2, 0, -1);
+    check('quitter la plaque annonce la fermeture (event.pressed.closed)', q.ok && q.event.pressed?.closed?.[0] === 0);
+    check('… la porte se referme : pas pour de bon, mais tout de suite', !b.gateOpen(b.gates[0]) && b.step(1, 1, 0).reason === 'closed');
+    b.step(2, 0, 1);
+    check('… et rouvre quand un bloc revient', b.gateOpen(b.gates[0]) && b.step(1, 1, 0).ok);
+    b.restore(avant);
+    check('annuler referme la porte (la plaque est relue sur la grille)', !b.gateOpen(b.gates[0]));
+    const posee = new Board(grille(gates, [bloc(1, 0, 3, 0), bloc(2, 1, 1, 2)]));
+    check('un bloc déjà sur la plaque au départ tient la porte ouverte', posee.gateOpen(posee.gates[0]));
+    // Un bloc qui sort ne tient plus sa plaque.
+    const sortant = new Board(grille([{ side: 'right', start: 0, length: 1, color: 0 }, { side: 'bottom', start: 1, length: 1, color: 1, plate: { x: 3, y: 0 } }, { side: 'left', start: 1, length: 1, color: 1 }],
+      [bloc(1, 0, 3, 0), bloc(2, 1, 0, 1)]));
+    sortant.step(1, 1, 0);
+    check('un bloc qui sort de la grille libère la plaque qu’il tenait', !sortant.gates[1].pressed);
+  }
+
+  // Sortie stricte : toute la pièce doit avoir le champ libre jusqu’au bord, pas seulement sa tête.
+  {
+    // Un L (haut à gauche : colonne x=0, y=0..2 + pied en (1,2)) contre le bord haut ; un bloc en (1,0).
+    const L = { id: 1, color: 0, cells: [[0, 0], [0, 1], [0, 2], [1, 2]], x: 0, y: 0, kind: 'normal', axis: null, dir: null };
+    const gates = [{ side: 'top', start: 0, length: 2, color: 0 }];
+    const niveau = (strictExit) => grille(gates, [L, bloc(2, 1, 1, 0)], { height: 4, strictExit });
+    const classique = new Board(niveau(false));
+    check('règle classique : le L sort alors qu’un bloc barre le chemin de son pied', classique.step(1, 0, -1).ok);
+    const stricte = new Board(niveau(true));
+    const r = stricte.step(1, 0, -1);
+    check('règle stricte : le même L est retenu', !r.ok && r.reason === 'occupied', r.reason);
+    check('… et exitPossible le dit aussi', stricte.exitPossible(stricte.blocks.get(1), 0, -1) === null);
+    stricte.blocks.delete(2); stricte._reindex();
+    check('… une fois le bloc écarté, il sort', stricte.step(1, 0, -1).ok);
+    // Une barre ou un carré ne sont pas concernés.
+    const barre = new Board(grille([{ side: 'top', start: 0, length: 1, color: 0 }], [{ id: 1, color: 0, cells: [[0, 0], [0, 1]], x: 0, y: 0, kind: 'normal', axis: null, dir: null }, bloc(2, 1, 1, 0)], { strictExit: true }));
+    check('une barre sort comme avant', barre.step(1, 0, -1).ok);
+  }
+
+  // Caméléon : la porte porte la couleur du dernier bloc sorti, par n'importe quelle
+  // porte. Seule une sortie la change ; sans bloc de cette couleur, elle reprend la sienne.
+  {
+    const cam = [{ side: 'right', start: 0, length: 1, color: 0, chameleon: true }, { side: 'left', start: 1, length: 1, color: 1 }, { side: 'left', start: 2, length: 1, color: 2 }];
+    const b = new Board(grille(cam, [bloc(1, 0, 2, 1), bloc(2, 1, 3, 0), bloc(3, 1, 1, 1), bloc(4, 2, 1, 2)]));
+    const [g] = b.gates;
+    check('avant toute sortie, la porte caméléon a sa couleur',
+      b.acceptsColor(g, b.blocks.get(1)) && !b.acceptsColor(g, b.blocks.get(2)));
+    b.step(4, 1, 0);
+    check('déplacer un bloc ne la change pas', b.gateColors(g)[0] === 0);
+    b.step(3, -1, 0); b.step(3, -1, 0);
+    check('un bloc sorti par une AUTRE porte lui donne sa couleur',
+      b.gateColors(g)[0] === 1 && b.acceptsColor(g, b.blocks.get(2)) && !b.acceptsColor(g, b.blocks.get(1)));
+    const snap = b.snapshot();
+    const r = b.step(2, 1, 0);
+    check('… le bloc de cette couleur sort par elle', r.ok && r.event.type === 'exit');
+    check('… plus aucun bloc de cette couleur : elle reprend la sienne', b.gateColors(g)[0] === 0 && b.acceptsColor(g, b.blocks.get(1)));
+    b.restore(snap);
+    check('annuler rend aussi la couleur', b.gateColors(g)[0] === 1 && b.blocks.has(2));
+  }
+
+  const complet = Object.values(EXTRA_SHAPES).every((cells) => {
+    const w = Math.max(...cells.map((c) => c[0])) + 1, h = Math.max(...cells.map((c) => c[1])) + 1;
+    return cells.length >= 4 && cells.every(([x, y]) => x >= 0 && y >= 0) && new Set(cells.map((c) => c.join())).size === cells.length && w <= 3 && h <= 3;
+  });
+  check('les formes du labo sont des cellules distinctes, dans une boîte 3×3', complet);
+}
+
 console.log('\n== Le solveur sait garer un bloc sans le sortir ==');
 {
   const { solve } = await import('../src/core/solver.js');

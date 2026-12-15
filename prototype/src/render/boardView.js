@@ -79,6 +79,14 @@ export class BoardView {
     this.glowLayer.className = 'one-way-glow-layer';
     this.glowLayer.setAttribute('aria-hidden', 'true');
     this.blockLayer.after(this.glowLayer);
+    /**
+     * Plates, above the blocks: the block that holds a plate down hides it, and the
+     * ring is what says "this one is holding the gate open".
+     */
+    this.plateLayer = document.createElement('div');
+    this.plateLayer.className = 'plate-layer';
+    this.plateLayer.setAttribute('aria-hidden', 'true');
+    this.blockLayer.after(this.plateLayer);
     /** Set by the game: `(gate) => void`, a tap on a gate that shows a number. */
     this.onGateTap = null;
     this.gateLayer.addEventListener('click', (ev) => {
@@ -126,6 +134,10 @@ export class BoardView {
       for (const a of this.board.level.oneWay || []) {
         for (const c of this.root.querySelectorAll(`[data-at="${a.x},${a.y}"]`)) this._place(c, a.x, a.y);
       }
+      for (const c of this.root.querySelectorAll('.plate')) {
+        const [x, y] = c.dataset.at.split(',').map(Number);
+        this._place(c, x, y);
+      }
       this.refreshGlyphs();   // rebuilds blocks and gates at the new size
       this.refreshLocks();
       return;
@@ -152,6 +164,7 @@ export class BoardView {
     this.gridLayer.replaceChildren();
     this.fxLayer.replaceChildren();
     this.glowLayer.replaceChildren();
+    this.plateLayer.replaceChildren();
 
     this.layout();
 
@@ -192,7 +205,23 @@ export class BoardView {
       this._place(glow, a.x, a.y);
     }
 
+    // PLATES: the cell that opens a gate, drawn on the grid in the gate's colour
+    // with the gate's own arrow on it — the link between the two is the colour
+    // and the direction, so a plate is never a puzzle to decode.
+    board.gates.forEach((g, i) => {
+      if (!g.plate) return;
+      const pad = document.createElement('div');
+      pad.className = `plate c${g.color}`;
+      pad.dataset.gate = i;
+      pad.dataset.at = `${g.plate.x},${g.plate.y}`;
+      pad.setAttribute('aria-hidden', 'true');
+      pad.innerHTML = `<i>${ARROWS[g.side]}</i><em class="plate-wave"></em><em class="plate-wave w2"></em>`;
+      this.plateLayer.appendChild(pad);
+      this._place(pad, g.plate.x, g.plate.y);
+    });
+
     for (const b of board.blocks.values()) this._createBlock(b);
+    this._entranceUntil = Date.now() + 3800;   // a level has just opened: the chameleon gates make their entrance
     this._drawGates();
     this.refreshOneWay();
   }
@@ -259,8 +288,119 @@ export class BoardView {
         gauge.textContent = g.capacity;
         el.appendChild(gauge);
       }
+      // The lab's gates: they rest after each use, they wait for a plate, they change colour.
+      if (g.rest) {
+        el.classList.add('gate-rest');
+        const wait = document.createElement('b');
+        wait.className = 'gate-wait';
+        el.appendChild(wait);
+      }
+      if (g.plate) el.classList.add('gate-plated');
+      if (g.chameleon) {
+        el.classList.add('gate-chameleon');
+        // The colours it can wear, for the multicoloured moments (see `.gate-flow`).
+        const seen = [...new Set(this.board.gates.map((x) => x.color))];
+        const stops = [g.color, ...seen.filter((c) => c !== g.color), g.color].map((c) => `var(--c${c})`).join(', ');
+        el.style.setProperty('--chroma', stops);
+        // A redraw (resize) must not cut the entrance short, nor replay it.
+        const left = (this._entranceUntil || 0) - Date.now();
+        if (left > 0) this._flow(el, left);
+      }
+      if (g.rest || g.chameleon) this._fx(el, g);
+      if (g.rest) {
+        const zzz = document.createElement('s');
+        zzz.className = 'gate-zzz';
+        // Two groups of three « z », like the 💤 emoji; each one pops up somewhere on the gate,
+        // fades, and lands somewhere else the next time round.
+        for (let k = 0; k < 2; k++) {
+          const grp = document.createElement('b');
+          grp.className = 'zg';
+          grp.style.setProperty('--o', `${-k * 2.3}s`);
+          grp.innerHTML = '<i>z</i><i>z</i><i>z</i>';
+          const spot = () => {
+            grp.style.setProperty('--gx', `${10 + Math.random() * 60}%`);
+            grp.style.setProperty('--gy', `${55 + Math.random() * 35}%`);
+          };
+          spot();
+          grp.addEventListener('animationiteration', (e) => { if (e.target === grp) spot(); });
+          zzz.appendChild(grp);
+        }
+        el.appendChild(zzz);
+      }
       this.gateLayer.appendChild(el);
+      this._dress(el, g);
     });
+  }
+
+  /**
+   * The lab gates' light: a layer holding a few twinkles, laid out along the gate with
+   * a fixed pseudo-random spread (the same every time a level opens). The looks in
+   * `lab-looks.css` decide what they do; they twinkle for as long as the gate is seen.
+   */
+  _fx(el, g) {
+    const fx = document.createElement('s');
+    fx.className = 'gate-fx';
+    const n = Math.max(3, Math.round(g.length * 3));
+    for (let k = 0; k < n; k++) {
+      const u = document.createElement('u');
+      const r = (a) => ((Math.sin((k + 1) * a + g.start * 7.3 + g.side.length) * 43758.5453) % 1 + 1) % 1;
+      u.style.setProperty('--p', `${6 + (88 * (k + r(1.7))) / n}%`);
+      u.style.setProperty('--q', `${25 + r(3.1) * 50}%`);
+      u.style.setProperty('--d', `${(-r(5.3) * 4).toFixed(2)}s`);
+      u.style.setProperty('--t', `${(2.2 + r(7.9) * 2.2).toFixed(2)}s`);
+      fx.appendChild(u);
+    }
+    el.appendChild(fx);
+  }
+
+  /** The multicoloured moment of a chameleon gate: at the start of a level, and at each change. */
+  _flow(el, ms) {
+    el.classList.add('gate-flow');
+    clearTimeout(el._flowTimer);
+    el._flowTimer = setTimeout(() => el.classList.remove('gate-flow'), ms);
+  }
+
+  /**
+   * What a gate looks like NOW, for the gates whose state is not fixed.
+   *
+   *  - RESTING: a veil, and a badge with the number of gestures left. The
+   *    veil thins out as the number goes down (`--wake`), so the gate is seen to wake
+   *    up rather than to flip.
+   *  - PLATE: a veil while nobody stands on the plate.
+   *  - CHAMELEON: its colour NOW is the gate's own colour (`--tile`, which fades from
+   *    one to the next), with a soft pulse when an exit has changed it. The colour
+   *    class stays the gate's OWN colour: `_gateEl` finds the element by it.
+   */
+  _dress(el, g) {
+    const b = this.board;
+    if (g.rest) {
+      const left = b.restLeft(g);
+      el.classList.toggle('gate-veil', left > 0);
+      el.style.setProperty('--wake', left > 0 ? String(1 - left / Math.max(1, g.restK)) : '1');
+      // The same little badge as a late gate's countdown: gestures instead of exits.
+      const wait = el.querySelector('.gate-wait');
+      if (wait) { wait.textContent = String(left); wait.hidden = left <= 0; }
+    }
+    if (g.plate) {
+      el.classList.toggle('gate-veil', !g.pressed);
+      this.root.querySelector(`.plate[data-gate="${el.dataset.i}"]`)?.classList.toggle('pressed', !!g.pressed);
+    }
+    if (g.chameleon) {
+      const now = b.gateColors(g)[0];
+      el.style.setProperty('--tile', `var(--c${now})`);
+      // The accessibility texture is keyed on the colour class: it must follow the colour worn now.
+      el.className = el.className.replace(/\bc\d+\b/, `c${now}`);
+      // A change of colour is felt, not only seen: one soft pulse in the new colour.
+      if (el.dataset.now !== undefined && el.dataset.now !== String(now)) {
+        el.classList.remove('gate-turned');
+        void el.offsetWidth;
+        el.classList.add('gate-turned');
+        setTimeout(() => el.classList.remove('gate-turned'), 1300);
+        this._flow(el, 1900);
+      }
+      el.dataset.now = String(now);
+      el.title = t('gate.exit', { color: colorName(now) });
+    }
   }
 
   _createBlock(b) {
@@ -277,6 +417,8 @@ export class BoardView {
     node.style.height = `${b.height * this.cell}px`;
 
     const has = (dx, dy) => b.cells.some(([p, q]) => p === dx && q === dy);
+    // A piece with a hollow or a notch (U, L, zigzag, cross) is drawn softer: see `.block-shaped`.
+    if (b.cells.length !== b.width * b.height) node.classList.add('block-shaped');
     for (const [dx, dy] of b.cells) {
       const c = document.createElement('i');
       c.className = 'block-cell';
@@ -297,6 +439,21 @@ export class BoardView {
       if (!has(dx, dy + 1)) c.classList.add('e-b');
       if (!has(dx - 1, dy)) c.classList.add('e-l');
       if (!has(dx + 1, dy)) c.classList.add('e-r');
+      // A side edge whose run ends at an inner corner (the inside of a U, the elbow of an L)
+      // would show its shading cut off square: that whole run goes without relief.
+      const concave = (side) => {
+        for (const step of [-1, 1]) {
+          let y = dy;
+          while (has(dx, y) && !has(dx + side, y)) y += step;
+          if (has(dx, y)) return true;     // the run stopped against a cell of the piece
+        }
+        return false;
+      };
+      if (!has(dx - 1, dy) && concave(-1)) c.classList.add('no-l');
+      if (!has(dx + 1, dy) && concave(1)) c.classList.add('no-r');
+      // Where a neighbour continues the piece, the cell reaches half a pixel into it: no seam.
+      if (has(dx + 1, dy)) c.classList.add('n-r');
+      if (has(dx, dy + 1)) c.classList.add('n-b');
       // Rounded corners only where they are genuinely outside the shape.
       const r = 'var(--bevel)';
       c.style.borderTopLeftRadius = !has(dx, dy - 1) && !has(dx - 1, dy) ? r : '0';
@@ -503,13 +660,31 @@ export class BoardView {
       if (e.type === 'move') {
         const node = this.nodes.get(e.id);
         if (node) this._place(node, e.x, e.y);
+        if (e.pressed) this._pressed(e.pressed);
       } else if (e.type === 'exit') {
+        if (e.pressed) this._pressed(e.pressed);
         await this._exit(e);
       } else if (e.type === 'unlock') {
         this._unlock(e.id);
       }
     }
     this.refreshOneWay();
+  }
+
+  /** A plate just pressed: it pops, its gate lifts the veil. Released: the veil comes back by itself. */
+  _pressed({ opened = [] } = {}) {
+    for (const i of opened) {
+      const pad = this.root.querySelector(`.plate[data-gate="${i}"]`);
+      const gate = this.gateLayer.children[i];
+      for (const n of [pad, gate]) {
+        if (!n) continue;
+        n.classList.remove('just-pressed');
+        void n.offsetWidth;
+        n.classList.add('just-pressed');
+        setTimeout(() => n.classList.remove('just-pressed'), 900);
+      }
+    }
+    this.refreshGates();
   }
 
   /**
@@ -785,6 +960,7 @@ export class BoardView {
     this.board.gates.forEach((g, i) => {
       const el = nodes[i];
       if (!el) return;
+      this._dress(el, g);
       if (g.opensAfter) this._shutter(el, g);
       const gauge = el.querySelector('.gate-cap');
       if (!gauge) return;

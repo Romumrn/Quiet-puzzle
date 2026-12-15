@@ -1,0 +1,1214 @@
+{
+ "id": "shapes",
+ "name": {
+  "fr": "Formes enlacées",
+  "en": "Interlocking shapes"
+ },
+ "rule": {
+  "fr": "Des pièces en L, en zigzag, en U ou en croix. Une pièce ne sort que si toutes ses parties ont le champ libre jusqu’au bord : un bloc posé le long de son chemin, même derrière la partie qui mène, la retient. Un bloc dans le creux d’un U le retient aussi.",
+  "en": "L, zigzag, U and cross pieces. A piece leaves only if every part of it has a clear run to the edge."
+ },
+ "hue": 225,
+ "palette": [
+  "#d99aa8",
+  "#8cc6e0",
+  "#8fd3c4",
+  "#d7d295",
+  "#aeb3e0",
+  "#e2b3a6"
+ ],
+ "levels": [
+  {
+   "levelId": "lab_shapes_1",
+   "number": 1,
+   "realm": "Formes enlacées",
+   "difficulty": "intro",
+   "width": 8,
+   "height": 8,
+   "colorCount": 4,
+   "moveLimit": 36,
+   "timeLimit": 240,
+   "minDrags": 22,
+   "parks": 8,
+   "stuckPhases": 0,
+   "objective": {
+    "type": "clear_all",
+    "target": 14
+   },
+   "starDrags": [
+    25,
+    29
+   ],
+   "estimatedTime": 240,
+   "strictExit": true,
+   "gates": [
+    {
+     "side": "top",
+     "start": 0,
+     "length": 3,
+     "color": 2
+    },
+    {
+     "side": "top",
+     "start": 5,
+     "length": 2,
+     "color": 0
+    },
+    {
+     "side": "right",
+     "start": 1,
+     "length": 2,
+     "color": 1
+    },
+    {
+     "side": "right",
+     "start": 4,
+     "length": 3,
+     "color": 3
+    },
+    {
+     "side": "bottom",
+     "start": 1,
+     "length": 3,
+     "color": 2
+    },
+    {
+     "side": "left",
+     "start": 0,
+     "length": 2,
+     "color": 0
+    },
+    {
+     "side": "left",
+     "start": 3,
+     "length": 2,
+     "color": 1
+    }
+   ],
+   "oneWay": [],
+   "blocks": [
+    {
+     "id": 1,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 2,
+     "y": 5,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 2,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 5,
+     "y": 1,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 3,
+     "color": 2,
+     "cells": [
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     "x": 0,
+     "y": 5,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 4,
+     "color": 2,
+     "cells": [
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "x": 3,
+     "y": 0,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 5,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "x": 5,
+     "y": 4,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 6,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 6,
+     "y": 0,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 7,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 3,
+     "y": 2,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 8,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "x": 4,
+     "y": 5,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 9,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 0,
+     "y": 1,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 10,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     "x": 6,
+     "y": 1,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 11,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 2,
+     "y": 0,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 12,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 1,
+     "y": 2,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 13,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 2,
+     "y": 3,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 14,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     "x": 0,
+     "y": 2,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    }
+   ],
+   "solution": [],
+   "lab": {
+    "dead": 0,
+    "unknown": 0,
+    "probed": 95,
+    "tries": 1,
+    "mix": [
+     "grandes pièces"
+    ]
+   }
+  },
+  {
+   "levelId": "lab_shapes_2",
+   "number": 2,
+   "realm": "Formes enlacées",
+   "difficulty": "milieu",
+   "width": 8,
+   "height": 8,
+   "colorCount": 4,
+   "moveLimit": 42,
+   "timeLimit": 300,
+   "minDrags": 26,
+   "parks": 11,
+   "stuckPhases": 0,
+   "objective": {
+    "type": "clear_all",
+    "target": 15
+   },
+   "starDrags": [
+    29,
+    34
+   ],
+   "estimatedTime": 300,
+   "strictExit": true,
+   "gates": [
+    {
+     "side": "top",
+     "start": 1,
+     "length": 2,
+     "color": 0
+    },
+    {
+     "side": "top",
+     "start": 4,
+     "length": 2,
+     "color": 3
+    },
+    {
+     "side": "right",
+     "start": 1,
+     "length": 3,
+     "color": 1
+    },
+    {
+     "side": "right",
+     "start": 5,
+     "length": 2,
+     "color": 2
+    },
+    {
+     "side": "bottom",
+     "start": 0,
+     "length": 2,
+     "color": 0
+    },
+    {
+     "side": "left",
+     "start": 0,
+     "length": 2,
+     "color": 3
+    }
+   ],
+   "oneWay": [],
+   "blocks": [
+    {
+     "id": 1,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 1,
+     "y": 1,
+     "kind": "anchor",
+     "axis": null,
+     "dir": "bottom"
+    },
+    {
+     "id": 2,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 4,
+     "y": 6,
+     "kind": "anchor",
+     "axis": null,
+     "dir": "top"
+    },
+    {
+     "id": 3,
+     "color": -1,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 3,
+     "y": 0,
+     "kind": "wall",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 4,
+     "color": -1,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 0,
+     "y": 5,
+     "kind": "wall",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 5,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 5,
+     "y": 1,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 6,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 4,
+     "y": 0,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 7,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 5,
+     "y": 3,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 8,
+     "color": 0,
+     "cells": [
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     "x": 6,
+     "y": 2,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 9,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 5,
+     "y": 5,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 10,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "x": 0,
+     "y": 6,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 11,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 6,
+     "y": 1,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 12,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "x": 3,
+     "y": 1,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 13,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 1,
+     "y": 4,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 14,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "x": 2,
+     "y": 2,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 15,
+     "color": 3,
+     "cells": [
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "x": 2,
+     "y": 4,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 16,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 1,
+     "y": 2,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 17,
+     "color": 0,
+     "cells": [
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     "x": 6,
+     "y": 5,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    }
+   ],
+   "solution": [],
+   "lab": {
+    "dead": 0,
+    "unknown": 0,
+    "probed": 47,
+    "tries": 14,
+    "mix": [
+     "ancres",
+     "murs"
+    ]
+   }
+  },
+  {
+   "levelId": "lab_shapes_3",
+   "number": 3,
+   "realm": "Formes enlacées",
+   "difficulty": "plus dur",
+   "width": 8,
+   "height": 8,
+   "colorCount": 4,
+   "moveLimit": 42,
+   "timeLimit": 345,
+   "minDrags": 26,
+   "parks": 14,
+   "stuckPhases": 0,
+   "objective": {
+    "type": "clear_all",
+    "target": 12
+   },
+   "starDrags": [
+    29,
+    34
+   ],
+   "estimatedTime": 345,
+   "strictExit": true,
+   "gates": [
+    {
+     "side": "top",
+     "start": 1,
+     "length": 2,
+     "color": 0
+    },
+    {
+     "side": "top",
+     "start": 5,
+     "length": 3,
+     "color": 2
+    },
+    {
+     "side": "right",
+     "start": 0,
+     "length": 3,
+     "color": 3
+    },
+    {
+     "side": "right",
+     "start": 4,
+     "length": 2,
+     "color": 1
+    },
+    {
+     "side": "left",
+     "start": 1,
+     "length": 3,
+     "color": 0
+    },
+    {
+     "side": "left",
+     "start": 5,
+     "length": 2,
+     "color": 2
+    },
+    {
+     "side": "bottom",
+     "start": 0,
+     "length": 3,
+     "color": 3
+    },
+    {
+     "side": "bottom",
+     "start": 5,
+     "length": 2,
+     "color": 1
+    }
+   ],
+   "oneWay": [],
+   "blocks": [
+    {
+     "id": 1,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 4,
+     "y": 2,
+     "kind": "anchor",
+     "axis": null,
+     "dir": "right"
+    },
+    {
+     "id": 2,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 1,
+     "y": 3,
+     "kind": "anchor",
+     "axis": null,
+     "dir": "bottom"
+    },
+    {
+     "id": 3,
+     "color": -1,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 2,
+     "y": 2,
+     "kind": "wall",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 4,
+     "color": -1,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 2,
+     "y": 1,
+     "kind": "wall",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 5,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 7,
+     "y": 5,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 6,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 0,
+     "y": 5,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 7,
+     "color": 2,
+     "cells": [
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "x": 2,
+     "y": 4,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 8,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 4,
+     "y": 6,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 9,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "x": 6,
+     "y": 2,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 10,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 3,
+     "y": 3,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 11,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 5,
+     "y": 3,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 12,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "x": 0,
+     "y": 4,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 13,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 6,
+     "y": 0,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 14,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 4,
+     "y": 4,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    }
+   ],
+   "solution": [],
+   "lab": {
+    "dead": 0,
+    "unknown": 0,
+    "probed": 92,
+    "tries": 6,
+    "mix": [
+     "ancres",
+     "murs"
+    ]
+   }
+  }
+ ]
+}

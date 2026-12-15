@@ -28,11 +28,11 @@ const MODE = 'classic';
  * Republishing a realm no longer needs it — the catalogue is revalidated in
  * the background (see `loadCatalog`) and a realm whose stamp moved is fetched
  * again on the launch after. Bump it when a new build must show new grids on
- * its very FIRST launch (3: worlds 1–2 smoothed, 2026-09-30). Progress is a
+ * its very FIRST launch (3: worlds 1–2 smoothed, 2026-09-30; 4: worlds 50–69 added, 2026-12). Progress is a
  * different matter: `PROGRESS_EPOCH` in `save.js`, only when a level set is
  * replaced wholesale.
  */
-const CACHE_GENERATION = 3;
+const CACHE_GENERATION = 4;
 const CATALOG_KEY = `catalog:g${CACHE_GENERATION}`;
 
 /**

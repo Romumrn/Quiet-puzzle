@@ -1,0 +1,168 @@
+{
+  "fr": {
+    "brand": "Quiet Puzzle",
+    "cta": {
+      "title": "Quiet Puzzle",
+      "tagline": "Le puzzle qui détend",
+      "pill": "Gratuit sur Google Play",
+      "sub": "Android · hors connexion · aucun achat intégré"
+    },
+    "tags": "#puzzle #jeuxmobile #cassetete #satisfying #cozygames #blockjam #jeuxandroid",
+    "link": "Lien dans ma bio 🔗",
+    "level": "Niveau {n}",
+    "moves": "{n} coups minimum",
+    "step": "Coup {k} sur {n}",
+    "challenge": {
+      "hooks": [
+        "Tu sais vider cette grille ?",
+        "Trouve le premier bloc à bouger",
+        "Ça a l'air simple. Essaie.",
+        "Sauras-tu sortir tous les blocs ?",
+        "Il y a toujours une solution. Tu la vois ?",
+        "Combien de coups te faut-il ?"
+      ],
+      "solution": "La solution, coup par coup 👇",
+      "win": "Et voilà, en {n} coups ✨",
+      "caption": "{hook} Niveau {level} sur 1000 🧩 Swipe pour la solution."
+    },
+    "progression": {
+      "hook": "Du niveau 1 au niveau 1000",
+      "labels": [
+        "Facile.",
+        "Ça se complique.",
+        "Réfléchis un peu.",
+        "Là, ça devient sérieux.",
+        "Courage.",
+        "Le dernier niveau."
+      ],
+      "end": "Tu tiens jusqu'où ?",
+      "caption": "Du niveau 1 au niveau 1000 🧩 Jusqu'où tu vas ?"
+    },
+    "mechanics": {
+      "hook": "50 mondes. 50 idées nouvelles.",
+      "kicker": "Monde {w} · {name}",
+      "caption": "Chaque monde ajoute une règle 🧩 Laquelle tu préfères ?"
+    },
+    "cozy": {
+      "hook": "Un puzzle qui ne te met jamais la pression",
+      "kicker": "Pour les soirs calmes",
+      "lines": [
+        "Aucun game over. Jamais.",
+        "Pas d'adversaire, pas de course",
+        "Chaque bloc qui sort joue une note 🎵",
+        "Bloqué ? L'ampoule analyse ta grille et montre le prochain coup",
+        "Fonctionne sans connexion, sans compte",
+        "1000 niveaux, 50 mondes, gratuit"
+      ],
+      "caption": "Le puzzle pour les soirs calmes 🌸 Pas de game over, pas de pression."
+    },
+    "holiday": {
+      "hook": "Les fêtes, un plaid, et un puzzle qui ne te presse jamais",
+      "kicker": "Pour les soirées de vacances",
+      "lines": [
+        "5 minutes entre deux repas, ou une heure sous le plaid",
+        "Aucun game over. Rien à perdre, juste à respirer",
+        "Chaque bloc qui sort joue une note 🎵",
+        "Des mondes aux noms d'hiver : givre, neige, pivoine…",
+        "Sans connexion, sans compte. Même chez Mamie sans wifi"
+      ],
+      "caption": "Les fêtes, un plaid et un puzzle qui ne te presse jamais ❄️🧩 Gratuit sur Google Play.",
+      "tags": "#noel #vacances #cozyvibes #wintervibes"
+    },
+    "newphone": {
+      "hook": "Un nouveau téléphone Android sous le sapin ?",
+      "kicker": "Ta première appli à installer",
+      "lines": [
+        "Gratuit, sans compte, aucun achat intégré",
+        "Fonctionne sans connexion, dès le premier soir",
+        "1000 niveaux pour étrenner l'écran",
+        "Chaque bloc qui sort joue une note 🎵"
+      ],
+      "caption": "Un nouveau téléphone Android sous le sapin ? 🎁 Un puzzle tout doux pour l'étrenner. Gratuit sur Google Play.",
+      "tags": "#noel #nouveautelephone #android #cadeau"
+    }
+  },
+  "en": {
+    "brand": "Quiet Puzzle",
+    "cta": {
+      "title": "Quiet Puzzle",
+      "tagline": "The puzzle that helps you unwind",
+      "pill": "Free on Google Play",
+      "sub": "Android · works offline · no in-app purchases"
+    },
+    "tags": "#puzzlegame #brainteaser #satisfying #cozygames #blockjam #androidgames #mobilegames",
+    "link": "Link in bio 🔗",
+    "level": "Level {n}",
+    "moves": "{n} moves minimum",
+    "step": "Move {k} of {n}",
+    "challenge": {
+      "hooks": [
+        "Can you clear this grid?",
+        "Find the first block to move",
+        "Looks easy. Try it.",
+        "Can you get every block out?",
+        "There's always a solution. Can you see it?",
+        "How many moves will you need?"
+      ],
+      "solution": "The solution, move by move 👇",
+      "win": "Done in {n} moves ✨",
+      "caption": "{hook} Level {level} of 1000 🧩 Swipe for the solution."
+    },
+    "progression": {
+      "hook": "Level 1 to level 1000",
+      "labels": [
+        "Easy.",
+        "Getting tricky.",
+        "Think a little.",
+        "Now it's serious.",
+        "Good luck.",
+        "The last level."
+      ],
+      "end": "How far can you go?",
+      "caption": "Level 1 to level 1000 🧩 How far would you get?"
+    },
+    "mechanics": {
+      "hook": "50 worlds. 50 new ideas.",
+      "kicker": "World {w} · {name}",
+      "caption": "Every world adds a rule 🧩 Which one is your favourite?"
+    },
+    "cozy": {
+      "hook": "A puzzle that never puts pressure on you",
+      "kicker": "For quiet evenings",
+      "lines": [
+        "No game over. Ever.",
+        "No opponent, no race",
+        "Every block that leaves plays a note 🎵",
+        "Stuck? The bulb analyses your grid and shows the next move",
+        "Works offline, no account needed",
+        "1000 levels, 50 worlds, free"
+      ],
+      "caption": "The puzzle for quiet evenings 🌸 No game over, no pressure."
+    },
+    "holiday": {
+      "hook": "The holidays, a blanket, and a puzzle that never rushes you",
+      "kicker": "For quiet holiday evenings",
+      "lines": [
+        "Five minutes between meals, or an hour under a blanket",
+        "No game over. Nothing to lose, just something to breathe",
+        "Every block that leaves plays a note 🎵",
+        "Worlds with winter names: frost, snow, peony…",
+        "Works offline, no account. Even at Grandma's with no wifi"
+      ],
+      "caption": "The holidays, a blanket and a puzzle that never rushes you ❄️🧩 Free on Google Play.",
+      "tags": "#christmas #holidays #cozyvibes #wintervibes"
+    },
+    "newphone": {
+      "hook": "A new Android phone under the tree?",
+      "kicker": "Your first app to install",
+      "lines": [
+        "Free, no account, no in-app purchases",
+        "Works offline from the very first evening",
+        "1000 levels to break in the screen",
+        "Every block that leaves plays a note 🎵"
+      ],
+      "caption": "A new Android phone under the tree? 🎁 A gentle puzzle to break it in. Free on Google Play.",
+      "tags": "#christmas #newphone #android #gift"
+    }
+  }
+}

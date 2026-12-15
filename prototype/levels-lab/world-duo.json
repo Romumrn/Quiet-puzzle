@@ -1,0 +1,1373 @@
+{
+ "id": "duo",
+ "name": {
+  "fr": "Plaques et caméléons",
+  "en": "Plates and chameleons"
+ },
+ "rule": {
+  "fr": "Les deux ensemble : une porte voilée ne s’ouvre que tant qu’un bloc se tient sur sa plaque, et une porte caméléon prend la couleur du dernier bloc sorti. Garer un bloc sur la plaque, c’est ouvrir une porte ; le bloc qui sort ensuite décide de la couleur que prendra le caméléon.",
+  "en": "Both together: a veiled gate opens only while a block stands on its plate, and a chameleon gate wears the colour of the last block out."
+ },
+ "hue": 145,
+ "palette": [
+  "#fecce5",
+  "#7fe1e3",
+  "#aed199",
+  "#ddb980",
+  "#aaafed",
+  "#e79783"
+ ],
+ "levels": [
+  {
+   "levelId": "lab_duo_1",
+   "number": 1,
+   "realm": "Plaques et caméléons",
+   "difficulty": "intro",
+   "width": 8,
+   "height": 8,
+   "colorCount": 4,
+   "moveLimit": 42,
+   "timeLimit": 270,
+   "minDrags": 26,
+   "parks": 9,
+   "stuckPhases": 0,
+   "objective": {
+    "type": "clear_all",
+    "target": 17
+   },
+   "starDrags": [
+    29,
+    34
+   ],
+   "estimatedTime": 270,
+   "strictExit": true,
+   "gates": [
+    {
+     "side": "top",
+     "start": 0,
+     "length": 2,
+     "color": 3,
+     "chameleon": true
+    },
+    {
+     "side": "top",
+     "start": 3,
+     "length": 3,
+     "color": 2
+    },
+    {
+     "side": "left",
+     "start": 1,
+     "length": 2,
+     "color": 1
+    },
+    {
+     "side": "left",
+     "start": 5,
+     "length": 3,
+     "color": 0,
+     "plate": {
+      "x": 4,
+      "y": 2
+     }
+    },
+    {
+     "side": "bottom",
+     "start": 0,
+     "length": 3,
+     "color": 3
+    },
+    {
+     "side": "bottom",
+     "start": 4,
+     "length": 3,
+     "color": 2
+    },
+    {
+     "side": "right",
+     "start": 0,
+     "length": 2,
+     "color": 1
+    }
+   ],
+   "oneWay": [],
+   "blocks": [
+    {
+     "id": 1,
+     "color": -1,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 5,
+     "y": 4,
+     "kind": "wall",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 2,
+     "color": -1,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 5,
+     "y": 6,
+     "kind": "wall",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 3,
+     "color": 2,
+     "cells": [
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "x": 6,
+     "y": 5,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 4,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 3,
+     "y": 6,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 5,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 4,
+     "y": 5,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 6,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 4,
+     "y": 3,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 7,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 2,
+     "y": 1,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 8,
+     "color": 1,
+     "cells": [
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "x": 6,
+     "y": 2,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 9,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 6,
+     "y": 4,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 10,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 6,
+     "y": 7,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 11,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 6,
+     "y": 2,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 12,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 6,
+     "y": 0,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 13,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 3,
+     "y": 4,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 14,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 3,
+     "y": 2,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 15,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "x": 3,
+     "y": 0,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 16,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 2,
+     "y": 6,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 17,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "x": 0,
+     "y": 0,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 18,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 4,
+     "y": 7,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 19,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     "x": 5,
+     "y": 1,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    }
+   ],
+   "solution": [],
+   "lab": {
+    "dead": 0,
+    "unknown": 0,
+    "probed": 87,
+    "tries": 0,
+    "mix": [
+     "murs"
+    ]
+   }
+  },
+  {
+   "levelId": "lab_duo_2",
+   "number": 2,
+   "realm": "Plaques et caméléons",
+   "difficulty": "milieu",
+   "width": 8,
+   "height": 8,
+   "colorCount": 4,
+   "moveLimit": 45,
+   "timeLimit": 335,
+   "minDrags": 28,
+   "parks": 13,
+   "stuckPhases": 0,
+   "objective": {
+    "type": "clear_all",
+    "target": 15
+   },
+   "starDrags": [
+    31,
+    37
+   ],
+   "estimatedTime": 335,
+   "strictExit": true,
+   "gates": [
+    {
+     "side": "bottom",
+     "start": 0,
+     "length": 3,
+     "color": 3
+    },
+    {
+     "side": "bottom",
+     "start": 4,
+     "length": 3,
+     "color": 0
+    },
+    {
+     "side": "top",
+     "start": 0,
+     "length": 3,
+     "color": 1
+    },
+    {
+     "side": "left",
+     "start": 0,
+     "length": 2,
+     "color": 2,
+     "plate": {
+      "x": 3,
+      "y": 6
+     }
+    },
+    {
+     "side": "left",
+     "start": 3,
+     "length": 3,
+     "color": 3
+    },
+    {
+     "side": "right",
+     "start": 1,
+     "length": 3,
+     "color": 0,
+     "chameleon": true
+    }
+   ],
+   "oneWay": [
+    {
+     "x": 2,
+     "y": 1,
+     "dx": 1,
+     "dy": 0
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "dx": 1,
+     "dy": 0
+    }
+   ],
+   "blocks": [
+    {
+     "id": 1,
+     "color": -1,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 7,
+     "y": 7,
+     "kind": "wall",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 2,
+     "color": -1,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 2,
+     "y": 6,
+     "kind": "wall",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 3,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "x": 3,
+     "y": 4,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 4,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 2,
+     "y": 2,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 5,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "x": 4,
+     "y": 5,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 6,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     "x": 5,
+     "y": 1,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 7,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 4,
+     "y": 2,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 8,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 3,
+     "y": 1,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 9,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 5,
+     "y": 0,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 10,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     "x": 6,
+     "y": 2,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 11,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 6,
+     "y": 1,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 12,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 2,
+     "y": 0,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 13,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 2,
+     "y": 4,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 14,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "x": 0,
+     "y": 3,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 15,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 3,
+     "y": 0,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 16,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 7,
+     "y": 6,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 17,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "x": 0,
+     "y": 5,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    }
+   ],
+   "solution": [],
+   "lab": {
+    "dead": 0,
+    "unknown": 0,
+    "probed": 72,
+    "tries": 5,
+    "mix": [
+     "murs",
+     "cases à sens unique"
+    ]
+   }
+  },
+  {
+   "levelId": "lab_duo_3",
+   "number": 3,
+   "realm": "Plaques et caméléons",
+   "difficulty": "plus dur",
+   "width": 8,
+   "height": 8,
+   "colorCount": 4,
+   "moveLimit": 58,
+   "timeLimit": 430,
+   "minDrags": 36,
+   "parks": 17,
+   "stuckPhases": 0,
+   "objective": {
+    "type": "clear_all",
+    "target": 19
+   },
+   "starDrags": [
+    40,
+    47
+   ],
+   "estimatedTime": 430,
+   "strictExit": true,
+   "gates": [
+    {
+     "side": "left",
+     "start": 0,
+     "length": 3,
+     "color": 2,
+     "chameleon": true
+    },
+    {
+     "side": "left",
+     "start": 4,
+     "length": 3,
+     "color": 3
+    },
+    {
+     "side": "top",
+     "start": 1,
+     "length": 2,
+     "color": 1,
+     "plate": {
+      "x": 2,
+      "y": 3
+     }
+    },
+    {
+     "side": "right",
+     "start": 1,
+     "length": 2,
+     "color": 0
+    },
+    {
+     "side": "right",
+     "start": 5,
+     "length": 3,
+     "color": 2
+    },
+    {
+     "side": "bottom",
+     "start": 0,
+     "length": 2,
+     "color": 3
+    }
+   ],
+   "oneWay": [
+    {
+     "x": 6,
+     "y": 3,
+     "dx": -1,
+     "dy": 0
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "dx": 0,
+     "dy": -1
+    }
+   ],
+   "blocks": [
+    {
+     "id": 1,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 4,
+     "y": 7,
+     "kind": "anchor",
+     "axis": null,
+     "dir": "right"
+    },
+    {
+     "id": 2,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 5,
+     "y": 2,
+     "kind": "anchor",
+     "axis": null,
+     "dir": "left"
+    },
+    {
+     "id": 3,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 1,
+     "y": 0,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 4,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 5,
+     "y": 1,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 5,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 0,
+     "y": 1,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 6,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 1,
+     "y": 4,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 7,
+     "color": 0,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 0,
+     "y": 6,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 8,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 2,
+     "y": 7,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 9,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "x": 5,
+     "y": 5,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 10,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ]
+     ],
+     "x": 0,
+     "y": 5,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 11,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 1,
+     "y": 2,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 12,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 6,
+     "y": 6,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 13,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "x": 0,
+     "y": 3,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 14,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 3,
+     "y": 6,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 15,
+     "color": 1,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     "x": 2,
+     "y": 4,
+     "kind": "rail",
+     "axis": "v",
+     "dir": null
+    },
+    {
+     "id": 16,
+     "color": 1,
+     "cells": [
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "x": 0,
+     "y": 6,
+     "kind": "normal",
+     "axis": null,
+     "dir": null
+    },
+    {
+     "id": 17,
+     "color": 3,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "x": 3,
+     "y": 5,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 18,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "x": 2,
+     "y": 1,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    },
+    {
+     "id": 19,
+     "color": 2,
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "x": 2,
+     "y": 2,
+     "kind": "rail",
+     "axis": "h",
+     "dir": null
+    }
+   ],
+   "solution": [],
+   "lab": {
+    "dead": 0,
+    "unknown": 0,
+    "probed": 17,
+    "tries": 6,
+    "mix": [
+     "cases à sens unique",
+     "ancres"
+    ]
+   }
+  }
+ ]
+}
