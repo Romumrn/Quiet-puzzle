@@ -98,6 +98,8 @@ node prototype/tools/captures.mjs
 
 `--only board,gameplay,store` limits the run; `--langs en,fr` the store languages.
 
+> **Never let these tools create accounts on the live project.** They run the real game against the live Supabase; without the guard in `openSession()` (`captures.mjs`, blocks `*.supabase.co/auth/*`) each run signs in anonymously and fills the leaderboard with fake "Player…" accounts. Use `launch()` for any new capture tool, and don't run them from a branch that lacks the guard.
+
 ## Publishing
 
 The web site: `site/` is deployed as is by `.github/workflows/pages.yml` on every push to `main`. It is a landing page, not the game: players go through Google Play.

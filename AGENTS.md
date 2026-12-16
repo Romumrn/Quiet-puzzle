@@ -118,6 +118,8 @@ Supabase first, `prototype/levels/` as a seed.
 | Where we rank in Play search (history) | `tools/aso-rank.mjs` → `media/store/aso-rank.csv` | unofficial read of Play's search page, top ~30; run it a week after a listing change |
 | Store text proposals, keyword findings | `media/store/aso.md` | no paid keyword tool behind it — signs of demand, not volumes |
 
+> **Never let a capture tool create accounts on the live Supabase project.** The tools that film or screenshot the game (`captures.mjs`, `slideshow.mjs`, `trailer.mjs`) tap "Continue without an account", which signs in anonymously and syncs the fabricated save up: every account shows on the leaderboard as "Player…" with round scores. Happened three times (2026-11-16, 11-30, 12-15: about 115 fake players, deleted by hand). The guard is `Network.setBlockedURLs` on `*.supabase.co/auth/*` in `openSession()` (`captures.mjs`) — keep every new tool on `launch()`/`openSession()`, and never run one from a branch that does not contain it (the 12-15 run was on a branch cut before the guard). After any run, check: `select count(*) from auth.users where is_anonymous and created_at > now() - interval '1 hour'` must be 0.
+
 ### Economy and monetization
 
 | Need | File | Reference |
