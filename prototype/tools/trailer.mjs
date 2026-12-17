@@ -54,6 +54,7 @@ const REUSE = args.includes('--reuse');
 const VERTICAL = args.includes('--vertical');
 const STILLS = args.includes('--stills');
 const ONLY_CLIPS = argOf('--clips')?.split(',') ?? null;
+const OUT_NAME = argOf('--out');   // writes media/shorts/<lang>/<name>.mp4 instead of media/store/<lang>/trailer[-vertical].mp4
 const W = VERTICAL ? 1080 : 1920, H = VERTICAL ? 1920 : 1080;
 
 // ---------------------------------------------------------------------------
@@ -75,6 +76,13 @@ const CLIPS = [
   { name: 'forget-me-not', level: 69, hue: 200, caption: 'rules', skip: 9, film: { msPerCell: 85, pause: 120 } },
   { name: 'editor', editor: { level: 15, place: [4, 2, 9] }, hue: 145, caption: 'editor' },
   { name: 'worlds', map: true, hue: 30, caption: 'worlds' },
+  // One world each: the caption is the world's own name and the idea it brings (levels/index.json).
+  // `skip` leaves about ten moves for the camera, so a short runs 12–15 s.
+  { name: 'wisteria', world: 1, level: 28, hue: 275, skip: 7, film: { msPerCell: 90, pause: 150 } },
+  { name: 'mimosa', world: 5, level: 108, hue: 55, skip: 16, film: { msPerCell: 90, pause: 150 } },
+  { name: 'ginkgo', world: 6, level: 128, hue: 40, skip: 15, film: { msPerCell: 90, pause: 150 } },
+  { name: 'maple', world: 8, level: 168, hue: 5, skip: 18, film: { msPerCell: 90, pause: 150 } },
+  { name: 'apple-blossom', world: 9, level: 188, hue: 30, skip: 18, film: { msPerCell: 90, pause: 150 } },
 ].filter((clip) => !ONLY_CLIPS || ONLY_CLIPS.includes(clip.name));
 
 /** Logs every sound the game plays, as wall-clock seconds (the screencast's clock). */
@@ -246,9 +254,9 @@ const PHONE_H = VERTICAL ? 1180 : 930;
 
 /** Where things sit: beside the phone on a landscape film, above it on a vertical one. */
 const LAYOUT = VERTICAL
-  ? { phoneLeft: (phoneW) => (W - phoneW) / 2, phoneTop: 500, glow: [540, 1060],
-      brand: 'left:0;right:0;top:120px;justify-content:center',
-      cap: 'left:60px;top:225px;width:960px;text-align:center', h1: 70, p: 34 }
+  ? { phoneLeft: (phoneW) => (W - phoneW) / 2, phoneTop: 560, glow: [540, 1100],
+      brand: 'left:0;right:0;top:245px;justify-content:center',
+      cap: 'left:60px;top:345px;width:960px;text-align:center', h1: 70, p: 34 }
   : { phoneLeft: (phoneW) => 1270 - phoneW / 2, phoneTop: (H - PHONE_H) / 2, glow: [1010, 540],
       brand: 'left:150px;top:150px', cap: 'left:150px;top:380px;width:740px', h1: 76, p: 34 };
 
@@ -280,7 +288,13 @@ function frameAt(scene, t) {
 function stagePage(lang, scenes, total) {
   const icon = readFileSync(join(ROOT, '..', 'mobile', 'assets-src', 'icon.svg')).toString('base64');
   const text = CAPTIONS[lang];
-  const captions = scenes.map((s) => text[s.caption]);
+  const realms = JSON.parse(readFileSync(join(ROOT, 'levels', 'index.json'), 'utf8'));
+  const worldCaption = (n) => { const w = (realms.realms ?? realms.worlds ?? realms).find((r) => r.id === n);
+    return { title: w.name[lang] ?? w.name.en, sub: w.introduces[lang] ?? w.introduces.en }; };
+  // A vertical film ends on the real store page (media/store/<lang>/play-listing.png, a screenshot of the live listing).
+  const shotFile = join(OUTPUT, lang, 'play-listing.png');
+  const storeShot = VERTICAL && text.store && existsSync(shotFile) ? readFileSync(shotFile).toString('base64') : null;
+  const captions = scenes.map((s) => (s.world !== undefined ? worldCaption(s.world) : text[s.caption]));
   const phoneW = Math.round(PHONE_H * 393 / 852);
   return `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Outfit:wght@300;400&family=Quicksand:wght@600&family=Noto+Sans+SC:wght@300;500&display=swap" rel="stylesheet">
@@ -303,12 +317,18 @@ function stagePage(lang, scenes, total) {
   #outro img{width:230px;height:230px;border-radius:52px;box-shadow:0 30px 70px rgba(90,50,80,.25)}
   #outro h2{font:600 92px Quicksand,sans-serif;margin:46px 0 10px;letter-spacing:-.01em}
   #outro p{font:300 38px Outfit,'Noto Sans SC',sans-serif;margin:0;color:#7a6070}
+  #outro.store{justify-content:flex-start;padding-top:270px}
+  #outro.store h2{font:500 70px Fraunces,'Noto Sans SC',serif;margin:0 0 12px;text-align:center}
+  #outro.store .shot{width:720px;height:auto;margin-top:46px;border-radius:40px;
+    box-shadow:0 40px 90px rgba(90,50,80,.30),0 0 0 10px #fff,0 0 0 11px rgba(90,50,80,.10)}
 </style></head><body>
 <div id="sky"></div><div id="glow"></div><div id="petals"></div>
 <div id="brand"><img src="data:image/svg+xml;base64,${icon}"><span>Quiet Puzzle</span></div>
 ${captions.map((c, i) => `<div class="cap" id="cap${i}"><h1>${c.title}</h1><p>${c.sub}</p></div>`).join('')}
 ${scenes.map((_, i) => `<div class="phone" id="phone${i}"><img></div>`).join('')}
-<div id="outro"><img src="data:image/svg+xml;base64,${icon}"><h2>Quiet Puzzle</h2><p>${text.end}</p></div>
+${storeShot
+  ? `<div id="outro" class="store"><h2>${text.store}</h2><p>${text.end}</p><img class="shot" src="data:image/png;base64,${storeShot}"></div>`
+  : `<div id="outro"><img src="data:image/svg+xml;base64,${icon}"><h2>Quiet Puzzle</h2><p>${text.end}</p></div>`}
 <script>
   const SCENES = ${JSON.stringify(scenes.map((s) => ({ start: s.start, dur: s.dur, hue: s.hue })))};
   const TOTAL = ${total}, XF = ${XFADE}, OUTRO = ${OUTRO};
@@ -441,7 +461,7 @@ async function compose(s, lang) {
   };
 
   const suffix = VERTICAL ? '-vertical' : '';
-  const dir = join(OUTPUT, lang);
+  const dir = OUT_NAME ? join(OUTPUT, '..', 'shorts', lang) : join(OUTPUT, lang);
   mkdirSync(dir, { recursive: true });
   if (STILLS) {
     // A look at the layout: a clip's opening, the middle of the film, the end card.
@@ -469,7 +489,7 @@ async function compose(s, lang) {
   enc.stdin.end();
   await enc.done;
 
-  const out = join(dir, `trailer${suffix}.mp4`);
+  const out = join(dir, OUT_NAME ? `${OUT_NAME}.mp4` : `trailer${suffix}.mp4`);
   await ffmpeg(soundtrack(scenes, total, silent, out)).done;
   console.log(`\r  ${lang}: ${out} (${total.toFixed(1)} s)`);
 }

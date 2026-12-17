@@ -8,7 +8,6 @@
       "sub": "Android · hors connexion · aucun achat intégré"
     },
     "tags": "#puzzle #jeuxmobile #cassetete #satisfying #cozygames #blockjam #jeuxandroid",
-    "link": "Lien dans ma bio 🔗",
     "level": "Niveau {n}",
     "moves": "{n} coups minimum",
     "step": "Coup {k} sur {n}",
@@ -91,7 +90,6 @@
       "sub": "Android · works offline · no in-app purchases"
     },
     "tags": "#puzzlegame #brainteaser #satisfying #cozygames #blockjam #androidgames #mobilegames",
-    "link": "Link in bio 🔗",
     "level": "Level {n}",
     "moves": "{n} moves minimum",
     "step": "Move {k} of {n}",

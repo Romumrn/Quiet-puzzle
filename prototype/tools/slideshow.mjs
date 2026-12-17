@@ -3,8 +3,8 @@
 *
 * Each post is a folder of 1080×1920 slides plus its caption:
 *
-*   media/slideshows/<lang>/<format>-<n>/01.png … NN.png
-*   media/slideshows/<lang>/<format>-<n>/caption.txt     hook, tags, "link in bio"
+*   media/slideshows/<lang>/<format>-<n>/01.jpg … NN.jpg (2160×3840)
+*   media/slideshows/<lang>/<format>-<n>/caption.txt     hook and tags
 *   media/slideshows/index.html                          every post on one page, to review before posting
 *
 * The boards are REAL: the game is driven in headless Chrome (the driver is
@@ -27,10 +27,11 @@
 *                (`--only holiday,newphone`). Nothing in the game is Christmas-themed:
 *                the posts say so by showing nothing that is not there.
 *
-* TikTok's own interface covers the top ~150 px and everything under ~1480 px
-* of a photo post, and its right edge: slides keep the words and the board
-* between those lines. Links are not clickable in a post — the caption says
-* "link in bio", and the slide ends on the store line.
+* TikTok's own interface covers the top ~230 px (the search bar or the tabs,
+* depending on where the post is shown) and everything under ~1480 px of a photo
+* post, and its right edge: slides keep the words and the board between those
+* lines. Links are not clickable in a post, and a personal account has none in
+* its bio yet — the caption does not mention one, the slide ends on the store line.
 *
 * Needs Chrome (`CHROME=` if it is not `google-chrome`); no ffmpeg.
 */
@@ -80,15 +81,29 @@ const cacheFile = (name) => join(CACHE, name);
 const boardFile = (level, steps) => cacheFile(`board-${level}-${steps}.png`);
 const winFile = (lang, level) => cacheFile(`win-${lang}-${level}.png`);
 
-/** Cuts the board (frame, gates and their soft shadow) out of the live page at 3×. */
+/**
+ * Runs `fn` with the page rendered at `scale`× its CSS size. The density has to be set on the
+ * viewport, and the picture asked for must fit inside the viewport's own width (393 CSS px):
+ * a wider one is squashed into the corner and the rest of it comes out grey.
+ */
+async function atScale(s, scale, fn) {
+  const [w, h] = await s.evalJs('[window.innerWidth, window.innerHeight]');
+  await s.setViewport(w, h, scale);
+  await sleep(400);
+  try { return await fn(); } finally { await s.setViewport(w, h, 2); }
+}
+
+/** Cuts the board (frame, gates and their soft shadow) out of the live page at 4×. */
 async function boardPng(s) {
-  const r = await s.evalJs(`(() => { const b = document.getElementById('board').getBoundingClientRect();
-    return { x: b.x, y: b.y, width: b.width, height: b.height }; })()`);
-  const pad = 26;   // capacity badges hang off the frame
-  const shot = await s.send('Page.captureScreenshot', { format: 'png', clip: {
-    x: r.x - pad, y: r.y - pad, width: r.width + 2 * pad, height: r.height + 2 * pad, scale: 1.5,
-  } });
-  return Buffer.from(shot.result.data, 'base64');
+  return atScale(s, 4, async () => {
+    const r = await s.evalJs(`(() => { const b = document.getElementById('board').getBoundingClientRect();
+      return { x: b.x, y: b.y, width: b.width, height: b.height }; })()`);
+    const pad = Math.min(24, Math.floor((392 - r.width) / 2));   // capacity badges hang off the frame; the whole picture must stay under the 393 px viewport
+    const shot = await s.send('Page.captureScreenshot', { format: 'png', clip: {
+      x: r.x - pad, y: r.y - pad, width: r.width + 2 * pad, height: r.height + 2 * pad, scale: 1,
+    } });
+    return Buffer.from(shot.result.data, 'base64');
+  });
 }
 
 async function captureLevel(level, { steps, win }) {
@@ -129,13 +144,16 @@ async function captureSession(level, session) {
       await waitFor(async () => await s.evalJs(`(() => { const b = document.querySelector('#overlay-result .result-card button:not([hidden])');
         return !!b && getComputedStyle(b).opacity === '1'; })()`), 12000).catch(() => {});
       await sleep(4500);
-      const r = await s.evalJs(`(() => { const b = document.querySelector('#overlay-result .result-card').getBoundingClientRect();
-        return { x: b.x, y: b.y, width: b.width, height: b.height }; })()`);
-      const pad = 14;
-      const shot = await s.send('Page.captureScreenshot', { format: 'png', clip: {
-        x: r.x - pad, y: r.y - pad, width: r.width + 2 * pad, height: r.height + 2 * pad, scale: 2.4,
-      } });
-      writeFileSync(winFile(session.lang, level), Buffer.from(shot.result.data, 'base64'));
+      const png = await atScale(s, 4, async () => {
+        const r = await s.evalJs(`(() => { const b = document.querySelector('#overlay-result .result-card').getBoundingClientRect();
+          return { x: b.x, y: b.y, width: b.width, height: b.height }; })()`);
+        const pad = 14;
+        const shot = await s.send('Page.captureScreenshot', { format: 'png', clip: {
+          x: r.x - pad, y: r.y - pad, width: r.width + 2 * pad, height: r.height + 2 * pad, scale: 1,
+        } });
+        return Buffer.from(shot.result.data, 'base64');
+      });
+      writeFileSync(winFile(session.lang, level), png);
     }
   } finally {
     close();
@@ -156,7 +174,7 @@ const CSS = `
          radial-gradient(900px 700px at 105% 8%,hsl(calc(var(--h) + 20) 85% 90% / .85),transparent 70%),
          radial-gradient(800px 700px at -10% 78%,hsl(calc(var(--h) - 25) 80% 91% / .8),transparent 70%),
          linear-gradient(165deg,hsl(var(--h) 72% 95%) 0%,hsl(calc(var(--h) + 35) 58% 89%) 100%)}
-  .col{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:150px 70px 530px}
+  .col{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:240px 70px 530px}
   .kicker{font:500 31px Outfit,'Noto Sans SC',sans-serif;letter-spacing:.16em;text-transform:uppercase;
           color:hsl(var(--h) 30% 40%);margin:0 0 26px;text-align:center}
   h1{font:500 94px/1.05 Fraunces,'Noto Sans SC',serif;margin:0 0 44px;text-align:center;letter-spacing:-.015em;
@@ -201,13 +219,14 @@ function ctaSlide({ hue, cta }) {
 }
 
 async function renderSlide(s, html, out) {
-  await s.setViewport(W, H, 1, false);
+  await s.setViewport(W, H, 2, false);   // 2160×3840: TikTok shrinks it, so the text stays sharp
   await s.send('Page.navigate', { url: 'about:blank' });
   await sleep(150);
   const frame = await s.send('Page.getFrameTree');
   await s.send('Page.setDocumentContent', { frameId: frame.result.frameTree.frame.id, html });
   await s.evalJs('document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 350)))', true);
-  await s.screenshot(out);
+  const shot = await s.send('Page.captureScreenshot', { format: 'jpeg', quality: 95 });
+  writeFileSync(out, Buffer.from(shot.result.data, 'base64'));
 }
 
 // ---------------------------------------------------------------------------
@@ -383,11 +402,11 @@ async function run() {
           const html = slide.cta
             ? ctaSlide({ hue: slide.hue, cta: T.cta })
             : pictureSlide({ ...slide, brand: T.brand });
-          const file = join(dir, `${String(i + 1).padStart(2, '0')}.png`);
+          const file = join(dir, `${String(i + 1).padStart(2, '0')}.jpg`);
           await renderSlide(s, html, file);
           files.push(file);
         }
-        const caption = `${post.caption(lang, T)}\n\n${T.link}\n${T.tags}${post.extraTags ? ` ${post.extraTags(T)}` : ''}\n`;
+        const caption = `${post.caption(lang, T)}\n\n${T.tags}${post.extraTags ? ` ${post.extraTags(T)}` : ''}\n`;
         writeFileSync(join(dir, 'caption.txt'), caption);
         const entry = { lang, id: post.id, when: post.when, format: post.format, dir: relative(OUTPUT, dir), slides: files.map((f) => relative(OUTPUT, f)), caption };
         writeFileSync(join(dir, 'post.json'), JSON.stringify(entry));
