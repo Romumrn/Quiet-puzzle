@@ -76,14 +76,15 @@ export async function stats() {
       return null;
     }
   };
-  const [levels, players, submitted, approved, flagged] = await Promise.all([
+  const [levels, players, submitted, approved, flagged, reports] = await Promise.all([
     count('levels', (q) => q.eq('status', 'published')),
     count('profiles'),
     count('community_levels', (q) => q.eq('status', 'submitted')),
     count('community_levels', (q) => q.eq('status', 'approved')),
     count('level_attempts', (q) => q.eq('is_flagged', true)),
+    count('feedback_reports', (q) => q.eq('status', 'new')),
   ]);
-  return { levels, players, submitted, approved, flagged };
+  return { levels, players, submitted, approved, flagged, reports };
 }
 
 // ---------------------------------------------------------------------------
@@ -237,5 +238,60 @@ export async function flaggedAttempts(limit = 25) {
     return error ? [] : (data ?? []);
   } catch {
     return [];
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Player reports (bug / idea / remark)
+// ---------------------------------------------------------------------------
+
+/**
+ * Reports, unread first then newest. The images are NOT in the list — each
+ * report carries only `screenshot_count`; `feedbackScreenshots` fetches them
+ * when the admin asks to see them. Only an admin gets rows back (RLS).
+ */
+export async function feedbackReports(limit = 80) {
+  try {
+    const { data, error } = await supabase
+      .from('feedback_reports')
+      .select('id, category, message, context, status, screenshot_count, reporter_email, reporter_anonymous, created_at')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    return error ? [] : (data ?? []);
+  } catch {
+    return [];
+  }
+}
+
+/** @returns {Promise<string[]>} the report's screenshots as data URIs */
+export async function feedbackScreenshots(id) {
+  try {
+    const { data, error } = await supabase
+      .from('feedback_reports')
+      .select('screenshots')
+      .eq('id', id)
+      .single();
+    return error ? [] : (data?.screenshots ?? []);
+  } catch {
+    return [];
+  }
+}
+
+/** @param {'new'|'read'|'done'} status */
+export async function setFeedbackStatus(id, status) {
+  try {
+    const { error } = await supabase.from('feedback_reports').update({ status }).eq('id', id);
+    return { ok: !error, error: error?.message ?? null };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+export async function deleteFeedback(id) {
+  try {
+    const { error } = await supabase.from('feedback_reports').delete().eq('id', id);
+    return { ok: !error, error: error?.message ?? null };
+  } catch (e) {
+    return { ok: false, error: e.message };
   }
 }

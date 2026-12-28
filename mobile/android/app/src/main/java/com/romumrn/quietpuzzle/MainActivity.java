@@ -25,15 +25,16 @@ import com.getcapacitor.BridgeActivity;
  * Orientation: locked to portrait on phones, left free on large screens
  * (smallest width 600dp and up: tablets, unfolded foldables, Chromebooks) —
  * Android 16 ignores a lock there anyway, and the Play Console asks for none
- * in the manifest. In landscape the page falls back to a 9:16 column
- * (`.native-app .device` in styles/main.css).
+ * in the manifest. In landscape the page lays itself out for the width
+ * (`@media (min-aspect-ratio: 4/3)` at the end of styles/main.css); Google
+ * Play Games on PC is never locked.
  */
 public class MainActivity extends BridgeActivity {
   private static final int LARGE_SCREEN_DP = 600;
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
-    if (getResources().getConfiguration().smallestScreenWidthDp < LARGE_SCREEN_DP) {
+    if (getResources().getConfiguration().smallestScreenWidthDp < LARGE_SCREEN_DP && !isPlayGamesOnPc()) {
       setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
     }
     super.onCreate(savedInstanceState);
@@ -45,6 +46,11 @@ public class MainActivity extends BridgeActivity {
     // the app's label and icon stayed over the page.
     EdgeToEdge.enable(this);
     hideSystemBars();
+  }
+
+  /** Google Play Games on PC: a window of the PC, never a phone — its density can still read under 600dp. */
+  private boolean isPlayGamesOnPc() {
+    return getPackageManager().hasSystemFeature("com.google.android.play.feature.HPE_EXPERIENCE");
   }
 
   @Override

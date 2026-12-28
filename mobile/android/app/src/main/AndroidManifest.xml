@@ -38,6 +38,9 @@
         />
     </application>
 
+    <!-- Google Play Games on PC has no touchscreen: without this line Play hides the app from it. -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -46,4 +49,11 @@
          need no exact time, and the Play Console asks a justification for this
          permission, reserved to alarm and calendar apps. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- Listed as unsupported by Google Play Games on PC, and useless here:
+         USE_CREDENTIALS (capacitor-google-auth) is a pre-Android 6 account
+         permission; FOREGROUND_SERVICE (androidx.work, transitive) is for a
+         service the game never starts. RECEIVE_BOOT_COMPLETED stays: the
+         reminders need it to survive a reboot (see AGENTS.md). -->
+    <uses-permission android:name="android.permission.USE_CREDENTIALS" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
 </manifest>

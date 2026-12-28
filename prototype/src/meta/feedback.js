@@ -3,13 +3,12 @@
  *
  * The player writes, attaches screenshots if they want, and leaves with a
  * complete report. What this module does NOT do, and this is the part to
- * understand: it sends nothing. The prototype has no server, and nothing leaves
- * a browser without a recipient.
- *
- * So it prepares the report and lets the player choose their route: copy it,
- * download it, or open their mail client with the text already written.
- * Screenshots can only travel through the downloaded file — no `mailto:` knows
- * how to attach anything.
+ * understand: until 2026-12-28 it sent nothing, and no report ever arrived.
+ * `send()` now stores the report in `feedback_reports` (migration
+ * 20261228120000), read in the admin panel. The other routes stay for a player
+ * with no session or no network: copy it, download it, or open the mail client /
+ * share sheet with the text already written. Screenshots travel to the server
+ * (shrunk) or in the downloaded file — no `mailto:` attaches anything.
  *
  * The TECHNICAL CONTEXT is attached automatically: version, language, screen,
  * current level, window size, browser. That is what is always missing from a
@@ -18,6 +17,7 @@
 
 import * as store from '../data/save.js';
 import { track } from '../data/events.js';
+import { supabase } from '../data/supabaseClient.js';
 
 const KEY = 'puzzlequest.feedback.v1';
 const MAX = 20;
@@ -94,6 +94,54 @@ export function record(report) {
 
 export const list = () => read();
 export const clear = () => write([]);
+
+/** Screenshots a report may carry to the server, and the longest side they are shrunk to. */
+export const MAX_SHOTS = 3;
+const SHOT_SIDE = 1280;
+
+/**
+ * A phone screenshot is several MB; the server takes ~1.5 MB for all three.
+ * Redrawn at 1280 px at most, as a JPEG — still legible, 100–300 KB.
+ * Resolves null for a file the browser cannot decode.
+ */
+function shrink(dataUrl) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, SHOT_SIDE / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * k));
+      canvas.height = Math.max(1, Math.round(img.height * k));
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';           // a transparent PNG would turn black as a JPEG
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.7));
+    };
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
+}
+
+/**
+ * Sends the report to the developer (RPC `submit_feedback`).
+ * Rejects with the server's own message: no session, too many reports today,
+ * images too large… the caller shows it and leaves the other routes open.
+ */
+export async function send(report) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error('not signed in');
+  const shots = (await Promise.all(report.screenshots.slice(0, MAX_SHOTS).map((c) => shrink(c.data))))
+    .filter(Boolean);
+  const { error } = await supabase.rpc('submit_feedback', {
+    p_category: report.category,
+    p_message: report.message,
+    p_context: report.context,
+    p_screenshots: shots,
+  });
+  if (error) throw error;
+  track('feedback_sent', { category: report.category, screenshots: shots.length });
+}
 
 /** The report as readable text — this is what goes into an e-mail. */
 export function asText(report) {

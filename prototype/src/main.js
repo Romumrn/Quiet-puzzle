@@ -44,7 +44,7 @@ import { track, recent, subscribe } from './data/events.js';
 import { AudioManager } from './audio/audioManager.js';
 import * as haptics from './audio/haptics.js';
 import { supabase } from './data/supabaseClient.js';
-import { createLoginScreen } from './ui/loginScreen.js';
+import { createLoginScreen, signInGoogleNativeKeepingProgress } from './ui/loginScreen.js';
 import * as admin from './data/admin.js';
 import * as adminPanel from './ui/adminPanel.js';
 import { isNative } from './native/capacitor.js';
@@ -1128,10 +1128,6 @@ document.addEventListener('pointerdown', (ev) => {
   openPanel(false);
 }, true);
 
-document.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Escape' && !el('user-panel').hidden) openPanel(false);
-});
-
 async function updatePanel() {
   const p = await api.getProfile();
   // Stars won, not "103/3000": the ceiling only says how far there is to go.
@@ -1355,7 +1351,7 @@ el('btn-mine-close').onclick = () => { el('overlay-mine').hidden = true; };
 /** Plain overlays a back press can dismiss outright — no state to unwind. */
 const DISMISSABLE_OVERLAYS = ['overlay-shop', 'overlay-mine', 'overlay-rank', 'overlay-board', 'overlay-quests', 'overlay-feedback'];
 
-registerBackHandler(() => {
+function resolveBack() {
   // Below the minimum version there is nothing behind it: back leaves the app.
   if (!el('overlay-update').hidden) return false;
   if (!el('user-panel').hidden) { openPanel(false); return true; }
@@ -1384,6 +1380,38 @@ registerBackHandler(() => {
   }
   if (screens.current() === 'map') { showMenu(); return true; }
   return false; // at the menu, nothing left to unwind — let the app exit
+}
+registerBackHandler(resolveBack);
+
+// ---------------------------------------------------------------------------
+// Keyboard (PC: Google Play Games on PC, a desktop browser, a Chromebook)
+// ---------------------------------------------------------------------------
+
+/** Letters that press a booster during a level; the same letters are printed on the buttons (`.key-hint`). */
+const BOOSTER_KEYS = { h: 'btn-hint', u: 'btn-undo', m: 'btn-hammer' };
+
+/** Anything that sits above the screen and should swallow a key press. */
+function overlayOpen() {
+  return !el('user-panel').hidden || [...document.querySelectorAll('.overlay')].some((o) => !o.hidden);
+}
+
+document.addEventListener('keydown', (ev) => {
+  if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.target.closest?.('input, textarea, select, [contenteditable]')) return;
+
+  if (ev.key === 'Escape') {
+    // In a level Escape only closes what is open: leaving the level costs
+    // moves, a heart, the streak — that stays a click on the arrow.
+    if (screens.current() === 'game' && !overlayOpen()) return;
+    if (resolveBack()) ev.preventDefault();
+    return;
+  }
+
+  const booster = BOOSTER_KEYS[ev.key.toLowerCase()];
+  if (booster && screens.current() === 'game' && !overlayOpen() && !el(booster).disabled && !ev.repeat) {
+    ev.preventDefault();
+    el(booster).click();
+  }
 });
 
 // Belt and suspenders alongside the `visibilitychange` handler further down:
@@ -1443,6 +1471,7 @@ el('fb-files').onchange = async (ev) => {
       reader.onload = () => resolve(reader.result);
       reader.readAsDataURL(file);
     });
+    if (screenshots.length >= feedback.MAX_SHOTS) { screens.toast(t('feedback.toomany', { n: feedback.MAX_SHOTS })); break; }
     screenshots.push({ name: file.name, type: file.type, size: file.size, data });
   }
   ev.target.value = '';
@@ -1458,6 +1487,7 @@ function currentReport() {
     message,
     screenshots,
     extra: {
+      platform: isNative() ? 'android-app' : 'web',
       currentScreen: screens.current(),
       currentLevel: level?.number ?? null,
       // The sound's state travels with the report: "I hear nothing" is
@@ -1504,6 +1534,24 @@ if (isNative()) {
   el('fb-mail').dataset.i18n = 'feedback.share';
   el('fb-mail').textContent = t('feedback.share');
 }
+
+/** To the developer, through the server. A failure leaves the text where it is: copy and share still work. */
+el('fb-send').onclick = async () => {
+  const report = currentReport();
+  if (!report) return;
+  const button = el('fb-send');
+  button.disabled = true;
+  try {
+    await feedback.send(report);
+    screens.toast(t('feedback.sent'), 2400);
+    el('overlay-feedback').hidden = true;
+  } catch (err) {
+    console.error('Feedback not sent:', err?.message || err);
+    screens.toast(t('feedback.sendfailed'), 3600, 'alert');
+  } finally {
+    button.disabled = false;
+  }
+};
 
 el('fb-copy').onclick = async () => {
   const report = currentReport();
@@ -1906,6 +1954,32 @@ el('btn-logout').onclick = async () => {
 };
 
 /**
+ * Anonymous → Google, from the panel. Works when the Google account already
+ * exists and is further along than this device: the server merge and the
+ * device's own sync both keep the best of each, so nothing is lost either way.
+ */
+el('btn-link-google').onclick = async () => {
+  if (!confirm(t('user.link.confirm'))) return;
+  const button = el('btn-link-google');
+  button.disabled = true;
+  try {
+    await signInGoogleNativeKeepingProgress();
+    await api.syncFromCloud();
+    screens.toast(t('user.link.done'), 2200);
+    await updatePanel();
+    if (screens.current() === 'menu') showMenu();
+  } catch (err) {
+    console.error('Google sign-in from the panel failed:', err?.message || err);
+    // Closing Google's own account picker is not an error worth a message.
+    if (!/cancel|12501|popup_closed/i.test(String(err?.message || err))) {
+      screens.toast(t('login.failed', { error: err?.message || '' }), 2600, 'alert');
+    }
+  } finally {
+    button.disabled = false;
+  }
+};
+
+/**
  * Deleting the account from the game — Google Play requires it of any app that
  * creates accounts (anonymous ones included: they are real accounts on the
  * server). RPC `delete_my_account` (migration 20261123130000) erases the user
@@ -1991,6 +2065,9 @@ async function updateAuthStatus() {
   const statusText = el('auth-status-text');
 
   el('btn-delete-account').hidden = !session?.user;
+  // An anonymous player can sign in to Google from here, without signing out.
+  const anonymous = !!session?.user?.is_anonymous;
+  el('btn-link-google').hidden = el('link-google-note').hidden = !anonymous || !isNative();
   if (session?.user) {
     logoutBtn.hidden = false;
     const email = session.user.email || session.user.user_metadata?.email || t('user.status.anonymous');

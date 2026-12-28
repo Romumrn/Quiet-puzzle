@@ -45,7 +45,7 @@ async function refreshStats() {
     ['admin.stat.levels', s.levels],
     ['admin.stat.players', s.players],
     ['admin.stat.community', s.approved],
-    ['admin.stat.flagged', s.flagged],
+    ['admin.stat.reports', s.reports],
   ].map(([key, v]) => {
     const tile = node('div', 'admin-stat');
     tile.append(node('b', '', n(v)), node('small', '', t(key)));
@@ -64,6 +64,7 @@ async function show(tab) {
   body.replaceChildren(emptyLine('admin.loading'));
   if (tab === 'community') await renderCommunity(body);
   else if (tab === 'daily') await renderDaily(body);
+  else if (tab === 'feedback') await renderFeedback(body);
   else await renderFlagged(body);
 }
 
@@ -268,6 +269,85 @@ async function renderDaily(body) {
     list.append(li);
   }
   body.append(list);
+}
+
+// ---------------------------------------------------------------------------
+// Player reports
+// ---------------------------------------------------------------------------
+
+const REPORT_TONE = { new: 'amber', read: 'blue', done: 'green' };
+const CATEGORY_TONE = { bug: 'red', idea: 'green', other: 'grey' };
+
+async function renderFeedback(body) {
+  const rows = await admin.feedbackReports();
+  body.replaceChildren();
+  if (!rows.length) { body.append(emptyLine('admin.feedback.empty')); return; }
+
+  const reload = async () => { refreshStats(); await renderFeedback(body); };
+  for (const r of rows) {
+    const card = node('article', `admin-item admin-report${r.status === 'new' ? ' unread' : ''}`);
+    const text = node('div', 'admin-item-text');
+
+    const state = node('div', 'admin-item-state');
+    state.append(
+      chip(t(`feedback.cat.${r.category}`), CATEGORY_TONE[r.category] || 'grey'),
+      chip(t(`admin.feedback.status.${r.status}`), REPORT_TONE[r.status] || 'grey'),
+    );
+    text.append(state);
+    text.append(node('p', 'admin-report-message', r.message));
+
+    const ctx = r.context || {};
+    const who = r.reporter_anonymous ? t('admin.feedback.anonymous') : (r.reporter_email || '—');
+    text.append(node('small', 'admin-item-meta', [
+      shortDate(r.created_at),
+      who,
+      ctx.currentLevel != null && t('admin.feedback.level', { n: ctx.currentLevel }),
+      ctx.platform,
+      ctx.language,
+    ].filter(Boolean).join(' · ')));
+    // What the game added by itself: screen, sound state, browser… for a bug.
+    const details = node('details', 'admin-report-ctx');
+    details.append(node('summary', '', t('admin.feedback.context')));
+    details.append(node('pre', '', Object.entries(ctx).map(([k, v]) => `${k}: ${v}`).join('\n')));
+    text.append(details);
+
+    if (r.screenshot_count) {
+      const shots = node('div', 'admin-report-shots');
+      const open = node('button', 'btn btn-ghost btn-sm', t('admin.feedback.shots', { n: r.screenshot_count }));
+      open.onclick = async () => {
+        open.disabled = true;
+        const images = await admin.feedbackScreenshots(r.id);
+        shots.replaceChildren(...images.map((src) => {
+          const a = node('a');
+          a.href = src; a.target = '_blank'; a.rel = 'noopener';
+          const img = node('img');
+          img.src = src; img.alt = '';
+          a.append(img);
+          return a;
+        }));
+        if (!images.length) shots.append(emptyLine('admin.feedback.noshots'));
+      };
+      shots.append(open);
+      text.append(shots);
+    }
+
+    const actions = node('div', 'admin-actions');
+    if (r.status !== 'done') {
+      actions.append(actionButton(t('admin.feedback.markdone'), 'btn-primary', () => admin.setFeedbackStatus(r.id, 'done'), reload));
+    }
+    if (r.status === 'new') {
+      actions.append(actionButton(t('admin.feedback.markread'), 'btn-ghost', () => admin.setFeedbackStatus(r.id, 'read'), reload));
+    } else {
+      actions.append(actionButton(t('admin.feedback.reopen'), 'btn-ghost', () => admin.setFeedbackStatus(r.id, 'new'), reload));
+    }
+    actions.append(actionButton(t('admin.feedback.delete'), 'btn-ghost admin-danger', () => (
+      confirm(t('admin.feedback.delete.confirm')) ? admin.deleteFeedback(r.id) : null
+    ), reload));
+    text.append(actions);
+
+    card.append(text);
+    body.append(card);
+  }
 }
 
 // ---------------------------------------------------------------------------

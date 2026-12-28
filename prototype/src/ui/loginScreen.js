@@ -192,33 +192,50 @@ async function ensureGoogleAuthReady() {
  * expects, not the Android client (which is matched by package name + SHA-1,
  * not by client ID, and never appears in app code).
  */
+/**
+ * The Google round trip itself, with no screen attached — the login screen and
+ * the account panel (a player who started anonymous) both call it.
+ *
+ * If an ANONYMOUS session is open it is merged into the Google account that
+ * replaces it, and that holds even when the Google account already exists and
+ * holds progress of its own: the merge keeps the best of both (see
+ * `merge_anonymous_progress`). `signInWithIdToken` signs in to the existing
+ * user; linking an identity (`linkIdentity`) would instead fail as soon as the
+ * Google account is already known.
+ *
+ * Resolves once the new session is open and the merge attempted. Rejects on a
+ * cancelled or failed sign-in; the anonymous session is then left untouched.
+ */
+export async function signInGoogleNativeKeepingProgress() {
+  // Captured BEFORE signInWithIdToken: that call replaces the current
+  // session, so this is the only chance to still see the anonymous user
+  // it is about to leave behind.
+  const { data: { session: prevSession } } = await supabase.auth.getSession();
+  const prevUser = prevSession?.user;
+
+  await ensureGoogleAuthReady();
+  const googleUser = await GoogleAuth.signIn();
+  const idToken = googleUser?.authentication?.idToken;
+  if (!idToken) throw new Error('Google did not return an ID token');
+
+  const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: idToken });
+  if (error) throw error;
+
+  if (prevUser?.is_anonymous) {
+    // Best-effort: a signed-in player must never be blocked from playing
+    // by a merge failure. Progress made under the old anonymous id would
+    // simply stay there, unmerged, rather than being lost.
+    await supabase.rpc('merge_anonymous_progress', { p_anonymous_user_id: prevUser.id }).catch((mergeErr) => {
+      console.error('merge_anonymous_progress failed:', mergeErr?.message || mergeErr);
+    });
+  }
+}
+
 async function signInGoogleNative(buttons, setStatus) {
   try {
     setStatus('loading', t('login.connecting'));
     buttons.forEach((btn) => { if (btn) btn.disabled = true; });
-
-    // Captured BEFORE signInWithIdToken: that call replaces the current
-    // session, so this is the only chance to still see the anonymous user
-    // it is about to leave behind.
-    const { data: { session: prevSession } } = await supabase.auth.getSession();
-    const prevUser = prevSession?.user;
-
-    await ensureGoogleAuthReady();
-    const googleUser = await GoogleAuth.signIn();
-    const idToken = googleUser?.authentication?.idToken;
-    if (!idToken) throw new Error('Google did not return an ID token');
-
-    const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: idToken });
-    if (error) throw error;
-
-    if (prevUser?.is_anonymous) {
-      // Best-effort: a signed-in player must never be blocked from playing
-      // by a merge failure. Progress made under the old anonymous id would
-      // simply stay there, unmerged, rather than being lost.
-      await supabase.rpc('merge_anonymous_progress', { p_anonymous_user_id: prevUser.id }).catch((mergeErr) => {
-        console.error('merge_anonymous_progress failed:', mergeErr?.message || mergeErr);
-      });
-    }
+    await signInGoogleNativeKeepingProgress();
     // No navigation happens here: `onAuthStateChange` in main.js removes this
     // screen and starts the game once the SIGNED_IN event lands.
   } catch (err) {
