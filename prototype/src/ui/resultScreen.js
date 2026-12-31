@@ -14,6 +14,7 @@ import { totalLevels, nextNovelty } from '../data/levelStore.js';
 import { t, realmText } from './i18n.js';
 import { renderStars } from './screens.js';
 import { play, skippable, reducedMotion, flameSvg } from '../render/motion.js';
+import * as bloomStage from './bloomStage.js';
 
 const el = (id) => document.getElementById(id);
 
@@ -338,9 +339,19 @@ async function collectBloom(b) {
   if (!b.gift || box.dataset.collected) return;
   box.dataset.collected = '1';
   box.onclick = null;
+  // The big opening (bloomStage.js): the flower grows to the middle of the
+  // screen, opens, shows the gift, and folds back here once collected.
+  await bloomStage.play({
+    gift: b.gift,
+    giftText: b.giftText,
+    from: el('bloom-flower'),
+    icon: b.gift.kind === 'coins' ? null
+      : document.querySelector(b.gift.kind === 'hammer' ? '#btn-hammer svg' : '#btn-hint svg'),
+    fx: bloomFx,
+  });
+  if (!box.isConnected || box.hidden) return;   // the screen was left meanwhile
   settleBloom({ ...b, gift: null });
   box.classList.remove('ready');
-  bloomFx.pop?.();
   el('bloom-text').textContent = t('bloom.open');
   el('bloom-gift').hidden = false;
   play(el('bloom-gift'), [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],

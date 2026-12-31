@@ -139,7 +139,8 @@ export class AdBroker {
   showResultBanner() {
     if (currency.hasRemovedAds()) return;
     if (isNative()) {
-      const slot = document.getElementById('result-banner');
+      // The ad area under the "Advertisement" label, not the whole slot.
+      const slot = document.querySelector('#result-banner .banner-area');
       if (slot) admob.showBanner(slot.getBoundingClientRect().top);
     }
     track('ad_impression', { adType: 'banner', placement: PLACEMENT.BANNER_RESULT });

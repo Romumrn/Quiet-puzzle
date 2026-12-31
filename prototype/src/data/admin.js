@@ -58,35 +58,6 @@ export async function currentUser() {
   }
 }
 
-/**
- * Counts, for the panel's header line.
- *
- * `head: true` with `count: 'exact'` asks Postgres for the count without
- * shipping a single row: a level table of six hundred rows has no business
- * travelling to a phone just to be counted.
- */
-export async function stats() {
-  const count = async (table, filter = (q) => q) => {
-    try {
-      const { count: n, error } = await filter(
-        supabase.from(table).select('*', { count: 'exact', head: true }),
-      );
-      return error ? null : n;
-    } catch {
-      return null;
-    }
-  };
-  const [levels, players, submitted, approved, flagged, reports] = await Promise.all([
-    count('levels', (q) => q.eq('status', 'published')),
-    count('profiles'),
-    count('community_levels', (q) => q.eq('status', 'submitted')),
-    count('community_levels', (q) => q.eq('status', 'approved')),
-    count('level_attempts', (q) => q.eq('is_flagged', true)),
-    count('feedback_reports', (q) => q.eq('status', 'new')),
-  ]);
-  return { levels, players, submitted, approved, flagged, reports };
-}
-
 // ---------------------------------------------------------------------------
 // Community level moderation
 // ---------------------------------------------------------------------------
@@ -295,3 +266,31 @@ export async function deleteFeedback(id) {
     return { ok: false, error: e.message };
   }
 }
+
+// ---------------------------------------------------------------------------
+// Console: figures, activity, players (migration 20261231120000_admin_console)
+// ---------------------------------------------------------------------------
+
+/** One call to a server-side admin function: `{ data }` or `{ error }` — never a throw. */
+async function call(name, args = {}) {
+  try {
+    const { data, error } = await supabase.rpc(name, args);
+    return error ? { error: error.message } : { data };
+  } catch (e) {
+    return { error: e.message };
+  }
+}
+
+/** Counts for the overview: accounts, active players, levels won, reports waiting… */
+export const overview = () => call('admin_overview');
+
+/** One row per day (UTC), the last `days` days, today included. */
+export const daily = (days = 14) => call('admin_daily', { p_days: days });
+
+/**
+ * A page of players with their e-mail (empty for an anonymous account), most
+ * recently active first. Every row carries `total_count`, the size of the whole
+ * search, for the pager.
+ */
+export const players = ({ search = '', limit = 25, offset = 0 } = {}) =>
+  call('admin_players', { p_search: search, p_limit: limit, p_offset: offset });

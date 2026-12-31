@@ -361,8 +361,13 @@
           <button class="btn btn-primary" id="btn-result-next" data-i18n="result.next">Next</button>
         </div>
         <div class="banner banner-result" id="result-banner" hidden>
-          <span class="banner-tag" data-i18n="ad.badge">Ad</span>
-          <span class="banner-text" data-i18n="ad.banner">320×50 banner slot</span>
+          <!-- Always visible, in the app too: the real ad is a native view drawn
+               over `.banner-area`, and it must read as an ad, not as the game. -->
+          <span class="banner-label" data-i18n="ad.label">Advertisement</span>
+          <div class="banner-area">
+            <span class="banner-tag" data-i18n="ad.badge">Ad</span>
+            <span class="banner-text" data-i18n="ad.banner">320×50 banner slot</span>
+          </div>
         </div>
       </div>
     </div>
@@ -609,9 +614,14 @@
 
     <!-- ============ BANNER ============ -->
     <div class="banner" id="banner" hidden>
-      <span class="banner-tag" data-i18n="ad.badge">Ad</span>
-      <span class="banner-text" data-i18n="ad.banner">320×50 banner slot</span>
-    </div>
+          <!-- Always visible, in the app too: the real ad is a native view drawn
+               over `.banner-area`, and it must read as an ad, not as the game. -->
+          <span class="banner-label" data-i18n="ad.label">Advertisement</span>
+          <div class="banner-area">
+            <span class="banner-tag" data-i18n="ad.badge">Ad</span>
+            <span class="banner-text" data-i18n="ad.banner">320×50 banner slot</span>
+          </div>
+        </div>
 
     <!-- ============ DEBUG ============ -->
     <!-- ============ ADMIN PANEL ============ -->
@@ -622,15 +632,19 @@
             <h2 id="admin-title" data-i18n="admin.title">Admin</h2>
             <small id="admin-who"></small>
           </div>
-          <button class="icon-btn" id="admin-close"
-                 data-i18n-aria="user.close" aria-label="Close">&times;</button>
+          <div class="admin-head-actions">
+            <button class="icon-btn" id="admin-refresh" data-i18n-aria="admin.refresh" aria-label="Refresh">&#8635;</button>
+            <button class="icon-btn" id="admin-close"
+                   data-i18n-aria="user.close" aria-label="Close">&times;</button>
+          </div>
         </header>
-        <div class="admin-stats" id="admin-stats"></div>
         <nav class="admin-tabs" id="admin-tabs" role="tablist">
-          <button class="admin-tab sel" role="tab" data-tab="community" data-i18n="admin.tab.community">Community</button>
-          <button class="admin-tab" role="tab" data-tab="daily" data-i18n="admin.tab.daily">Daily level</button>
-          <button class="admin-tab" role="tab" data-tab="feedback" data-i18n="admin.tab.feedback">Reports</button>
-          <button class="admin-tab" role="tab" data-tab="flagged" data-i18n="admin.tab.flagged">Suspicious runs</button>
+          <button class="admin-tab sel" role="tab" data-tab="overview"><span data-i18n="admin.tab.overview">Overview</span></button>
+          <button class="admin-tab" role="tab" data-tab="players"><span data-i18n="admin.tab.players">Players</span></button>
+          <button class="admin-tab" role="tab" data-tab="feedback"><span data-i18n="admin.tab.feedback">Reports</span><b class="admin-tab-badge" data-badge="reports_new" hidden></b></button>
+          <button class="admin-tab" role="tab" data-tab="community"><span data-i18n="admin.tab.community">Community</span><b class="admin-tab-badge" data-badge="community_pending" hidden></b></button>
+          <button class="admin-tab" role="tab" data-tab="daily"><span data-i18n="admin.tab.daily">Daily level</span></button>
+          <button class="admin-tab" role="tab" data-tab="flagged"><span data-i18n="admin.tab.flagged">Suspicious runs</span><b class="admin-tab-badge" data-badge="flagged" hidden></b></button>
         </nav>
         <div class="admin-body" id="admin-body"></div>
       </div>

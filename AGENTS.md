@@ -101,6 +101,7 @@ Supabase first, `prototype/levels/` as a seed.
 | "What is this?" card (tap a block, a numbered gate, the HUD stars) | `src/ui/blockInfo.js` (`describe()`, `describeGate()`, `oneWayUnder()`); `openInfoCard()` in `main.js`; gate taps reach `BoardView.onGateTap` (`.gate-info`) |
 | Colors, palettes, night mode | `src/ui/theme.js` — realm hue/palette; `.night` block in `styles/main.css` for the dark tokens |
 | Menu colour at cold start, first-launch loading veil | inline script in `index.html` `<head>` reads the skin `theme.apply(…, { remember: true })` kept in localStorage; no skin → `html.booting` + `.boot-veil`, lifted by `theme.endBoot()`. Native splash, WebView background and veil share one neutral pastel `#f1ecf0`: `mobile/assets-src/splash.svg`, `mobile/capacitor.config.json`, `windowSplashScreenBackground` in `styles.xml`, `.boot-veil` |
+| The flower's big opening (tap on the opened flower of the result card: the flower grows to the middle of the screen, opens in three rings with rising chimes, heart ignites, the gift rises out of it, "Collect" folds it back) | `src/ui/bloomStage.js` — `play()`, called by `collectBloom()` in `resultScreen.js`; styles: the `.bs-*` block at the end of `main.css`; sounds through `RESULT_FX` in `main.js` (`chime`, `victory`) | tap or Enter skips it, Back / Escape skip then collect (`resolveBack`), reduced motion shows the end at once. The gift is already in the save when it plays — it only tells it |
 | Realm-complete celebration (confetti, next-realm preview) | `src/ui/realmComplete.js`, `src/render/confetti.js` |
 | Level editor | `src/ui/editor.js` |
 | Music (which track plays) | `src/audio/manifest.js` — `MUSIC`; volume `MUSIC_VOLUME` in `src/audio/audioManager.js` |
@@ -142,7 +143,7 @@ Supabase first, `prototype/levels/` as a seed.
 | Daily puzzle, score, leaderboard | `src/meta/dailyPuzzle.js`; `api.getDailyPuzzle()`: the community grid on its days (RPC `daily_community_level`), else the official one (`levels/daily.json`), else this device's queue |
 | Community grids (editor → daily puzzle) | `api.submitDailyPuzzle()` → RPC `submit_community_level`: approved on arrival from `MIN_MOVES` (6, `editor.js`) — migration `20261110130000`; rotation and creator name in `20261110120000_community_daily.sql`; take one out from the admin panel |
 | Editor's Check (is the grid solvable, in how many moves) | `checkGrid()` / `gridVerdict()` in `src/core/rush/live.js`, run in `hintWorker.js`; `EDITOR_BUDGET`; editor grids capped at 8 × 8 (64-cell engine) |
-| Admin panel (in the app) | `src/ui/adminPanel.js` (Community / Daily puzzle / Reports / Suspicious tabs), data in `src/data/admin.js`, styles `.admin-*` at the end of `main.css` |
+| Admin console (in the app: tabs Overview / Players / Reports / Community / Daily puzzle / Suspicious runs) | `src/ui/adminPanel.js` (`renderOverview()`, `renderPlayers()`…), data in `src/data/admin.js`, styles `.admin-*` in `main.css` — a sidebar console on a window ≥ 860 px wide, a scrolling tab row on a phone | figures, the 14-day charts and the players (with their e-mail, searchable, CSV export on the web) come from three admin-only RPCs — `admin_overview()`, `admin_daily(days)`, `admin_players(search, limit, offset)` — in migration `20261231120000_admin_console.sql` (**apply it in the SQL editor**; until then the tabs show an error line). "Active" = played at least one game (`level_attempts`): `profiles.last_seen_at` is never updated. Ads are NOT counted (AdMob only), apart from the shop's rewarded video (`coin_transactions`, `ad_reward`) |
 | Daily quests (3 a day + chest) | `src/meta/quests.js` — `POOL`, `DAILY`, `CHEST`; UI in `main.js` (`renderQuests`) |
 | Flower (a petal per NEW level won, surprise gift at 5) | `src/meta/bloom.js` — `PETALS`, `GIFTS`; played on `src/ui/resultScreen.js` (`fillBloom`, `settleBloom`); opened, it waits for a tap (`collectBloom`: the gift comes out — shards into the purse, `givePresent` for a hint/hammer — then the petals fold back); while it grows a tap explains it (`explainBloom` in `main.js`). The gift is in the save from the win, tapped or not; `bloom` in the save |
 | Home "Play" goes straight to the current level's brief (map one tap back) | `src/main.js` — `btn-play` handler, `paintPlayLevel()` |
@@ -227,6 +228,14 @@ OAuth client is matched on the APP-SIGNING key's SHA-1, which is Google's and
 did not move. Only an APK installed directly (adb, sideload) is signed with the
 upload key — add the SHA-1 the script printed to the Android OAuth client in
 Google Cloud Console if that build must sign in.
+
+### Families policy (ads) — 1.15 / versionCode 17 was refused
+
+Play's review (30 Dec 2026) refused versionCode 17 under the **Families policy** — the app's target audience includes children (Play Console → App content → Target audience), so every ad rule for kids applies. Two findings:
+
+- **Families Ad Format Requirements — "unclear ads"**: natively the whole `.banner` was `visibility: hidden`, label included, so the real AdMob banner appeared with no mention, right under the win card's buttons. Now `.banner-label` ("Advertisement", key `ad.label`) and the frame stay visible; only `.banner-area` (the placeholder text) is hidden natively, and the AdMob view is laid over it. The bottom banner is a fixed 320×50 (`BannerAdSize.BANNER`) so the label sits exactly one banner up; the result banner is measured on `.banner-area`.
+- **Ad content vs the content rating**: `AdMob.initialize()` now sets `tagForChildDirectedTreatment`, `tagForUnderAgeOfConsent` and `maxAdContentRating: General` (`admob.js`). That is only half: the **AdMob console** must also block sensitive categories and cap the rating (Blocking controls), and the Play Console content-rating questionnaire must match.
+- Resubmitted as versionCode 18 (the number of a refused build cannot be reused). The Google Mobile Ads SDK must also be a version on Google's "Families Self-Certified Ads SDKs" list — check it when the plugin is bumped.
 
 ### Before the first Play Store release — ads checklist
 

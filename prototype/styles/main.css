@@ -1925,32 +1925,44 @@ html.night #overlay-info .info-card { background: hsl(var(--h) 26% 19% / 0.94); 
 .banner {
   position: absolute; left: 50%; bottom: 0; z-index: 15;
   transform: translateX(-50%);
-  width: 320px; max-width: 100%; height: 50px;
-  display: flex; align-items: center; justify-content: center; gap: 9px;
+  width: 320px; max-width: 100%;
+  display: flex; flex-direction: column; align-items: stretch;
   background: var(--surface);
   border-top: 1px solid var(--line);
   color: var(--ink-faint); font-size: 12px;
+}
+/* The ad's own caption — Google Play's Families policy asks that an ad be
+   clearly set apart from the game. Natively the banner is an AdMob view drawn
+   over `.banner-area`; the label and the frame around it are real DOM and stay
+   visible. */
+.banner-label {
+  padding: 2px 0 3px; text-align: center;
+  background: var(--accent-wash); color: var(--accent-deep);
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.banner-area {
+  height: 50px;
+  display: flex; align-items: center; justify-content: center; gap: 9px;
 }
 .banner-tag {
   padding: 2px 7px; border-radius: 4px;
   background: var(--accent-wash); color: var(--accent-deep);
   font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
 }
-.app.with-banner .screen { padding-bottom: 62px; }
+.app.with-banner .screen { padding-bottom: 80px; }
 /* Native app: this placeholder still drives `.with-banner` above (space for
    the banner), but the banner itself is a native view AdMob draws on top of
-   the WebView — this `<div>` must stay invisible so its dev-only placeholder
-   text never shows underneath or alongside the real ad. */
-.native-app .banner { visibility: hidden; }
+   the WebView — the area's dev-only placeholder text must stay invisible so it
+   never shows underneath or alongside the real ad. The label stays. */
+.native-app .banner-area { visibility: hidden; }
 .banner-result {
   position: static; transform: none; width: auto; margin-top: 18px;
-  border: 1px solid var(--line); border-radius: 12px;
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
 }
-/* Natively the AdMob view (320 wide) is laid over this slot, which stays
+/* Natively the AdMob view (320 wide) is laid over the area, which stays
    invisible: the card is widened just enough on a 360-wide phone for the ad
    to sit inside it. */
 .native-app #overlay-result { padding-inline: 14px; }
-.native-app .banner-result { border: 0; }
 
 /* ---------- Toast ---------- */
 
@@ -2439,42 +2451,129 @@ html.night .user-action { border-color: hsl(var(--h) 34% 36%); }
    défile.
    --------------------------------------------------------------------------- */
 #overlay-admin { padding: 0; place-items: stretch; }
+#overlay-admin { padding: 0; }
 .admin-sheet {
-  display: flex; flex-direction: column;
-  width: 100%; max-width: 560px; height: 100%; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
+  width: 100%; height: 100%;
   background: var(--surface); color: var(--ink);
   font-family: var(--font-ui);
   animation: card-in 0.32s ease both;
 }
-@media (min-width: 640px) {
-  #overlay-admin { padding: 28px; }
-  .admin-sheet { height: auto; max-height: 100%; border: 1px solid var(--line); border-radius: 24px;
-    box-shadow: 0 18px 44px hsl(var(--h) 30% 50% / 0.14); overflow: hidden; }
-}
 .admin-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: max(18px, env(safe-area-inset-top)) 18px 12px;
+  padding: max(16px, env(safe-area-inset-top)) 18px 12px;
 }
 .admin-head h2 { font: 400 24px var(--font-display); margin: 0; }
 .admin-head small { display: block; color: var(--ink-faint); font-size: 12px; margin-top: 2px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60vw; }
+.admin-head-actions { display: flex; gap: 8px; }
 
-.admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 18px 14px; }
-.admin-stat {
-  padding: 10px 6px; border-radius: 14px; background: var(--ground); text-align: center;
-  min-width: 0;
+/* Phone: the tabs are a row under the title, scrolling sideways. */
+.admin-tabs {
+  display: flex; gap: 6px; padding: 6px 12px 10px; overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid var(--line-soft);
 }
-.admin-stat b { display: block; font: 500 20px var(--font-ui); font-variant-numeric: tabular-nums; }
-.admin-stat small { display: block; font-size: 11px; color: var(--ink-soft); line-height: 1.2; margin-top: 2px; }
-
-.admin-tabs { display: flex; gap: 4px; padding: 4px; margin: 0 18px; border-radius: 14px; background: var(--ground); }
+.admin-tabs::-webkit-scrollbar { display: none; }
 .admin-tab {
-  flex: 1; padding: 9px 6px; border: 0; border-radius: 11px; background: transparent;
-  color: var(--ink-soft); font: 500 13px var(--font-ui); cursor: pointer;
+  flex: none; display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 14px; border: 0; border-radius: 999px; background: transparent;
+  color: var(--ink-soft); font: 500 13px var(--font-ui); white-space: nowrap; cursor: pointer;
 }
-.admin-tab.sel { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px hsl(var(--h) 30% 40% / 0.12); }
+.admin-tab:hover { background: var(--ground); }
+.admin-tab.sel { background: var(--accent-wash); color: var(--accent-deep); }
+.admin-tab-badge {
+  min-width: 18px; padding: 1px 6px; border-radius: 999px; text-align: center;
+  background: var(--alert); color: #fff; font: 600 11px var(--font-ui);
+}
+.admin-tab-badge[hidden] { display: none; }
 
-.admin-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 18px max(22px, env(safe-area-inset-bottom)); }
+.admin-body { overflow-y: auto; padding: 16px 16px max(24px, env(safe-area-inset-bottom)); }
+
+/* A window with room: a console — the tabs a sidebar, the body beside them. */
+@media (min-width: 860px) and (min-height: 520px) {
+  #overlay-admin { padding: 24px; }
+  .admin-sheet {
+    width: min(1280px, 100%); height: min(920px, 100%); margin: auto;
+    grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+    border: 1px solid var(--line); border-radius: 24px; overflow: hidden;
+    box-shadow: 0 18px 44px hsl(var(--h) 30% 50% / 0.14);
+  }
+  .admin-head { grid-column: 1 / -1; border-bottom: 1px solid var(--line-soft); padding: 18px 24px 14px; }
+  .admin-tabs {
+    grid-row: 2; grid-column: 1; flex-direction: column; gap: 4px; overflow: visible;
+    padding: 14px 12px; border-bottom: 0; border-right: 1px solid var(--line-soft); background: var(--ground);
+  }
+  .admin-tab { justify-content: space-between; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+  .admin-tab.sel { background: var(--surface); box-shadow: 0 1px 4px hsl(var(--h) 30% 40% / 0.14); }
+  .admin-body { grid-row: 2; grid-column: 2; padding: 22px 28px 36px; }
+}
+
+/* ---- Overview ---- */
+.admin-section-title {
+  margin: 0 0 10px; font: 500 11px var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint);
+}
+.admin-section-title:not(:first-child) { margin-top: 22px; }
+.admin-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.admin-tile {
+  display: block; width: 100%; text-align: left; font: inherit; color: inherit;
+  padding: 14px; border-radius: 16px; background: var(--ground); border: 1px solid var(--line-soft);
+}
+button.admin-tile { cursor: pointer; transition: border-color 0.16s ease, transform 0.14s ease; }
+button.admin-tile:hover { border-color: var(--accent); }
+button.admin-tile:active { transform: scale(0.98); }
+.admin-tile b { display: block; font: 500 28px/1.1 var(--font-ui); font-variant-numeric: tabular-nums; }
+.admin-tile span { display: block; margin-top: 5px; font-size: 12px; color: var(--ink-soft); }
+.admin-tile small { display: block; margin-top: 2px; font-size: 11px; color: var(--ink-faint); line-height: 1.3; }
+.admin-tile.warn { background: var(--accent-wash); border-color: var(--accent); }
+.admin-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.admin-chart { padding: 14px 14px 10px; border-radius: 16px; border: 1px solid var(--line-soft); background: var(--surface); }
+.admin-chart h3 { margin: 0; font: 500 13px var(--font-ui); color: var(--ink-soft); }
+.admin-chart-big { display: block; margin-top: 2px; font: 500 28px/1.1 var(--font-ui); font-variant-numeric: tabular-nums; }
+.admin-bars { display: flex; align-items: flex-end; gap: 3px; height: 78px; margin-top: 12px; }
+.admin-bars i { flex: 1; min-height: 3px; border-radius: 3px 3px 0 0; background: hsl(var(--h) 65% 80%); }
+.admin-bars i:last-child { background: var(--accent); }
+html.night .admin-bars i { background: hsl(var(--h) 40% 38%); }
+html.night .admin-bars i:last-child { background: var(--accent); }
+.admin-axis { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10px; color: var(--ink-faint); }
+.admin-error { padding: 22px; border-radius: 16px; background: hsl(350 70% 95%); color: hsl(350 45% 32%); }
+.admin-error b { display: block; margin-bottom: 4px; }
+.admin-error small { word-break: break-word; opacity: 0.8; }
+
+/* ---- Players ---- */
+.admin-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.admin-search {
+  flex: 1; min-width: 200px; padding: 11px 14px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--ground); color: var(--ink); font: 14px var(--font-ui);
+}
+.admin-search:focus { outline: none; border-color: var(--accent); }
+.admin-count { color: var(--ink-faint); font-size: 12px; white-space: nowrap; }
+.admin-table { display: grid; }
+.admin-row {
+  display: grid; align-items: center; gap: 10px; padding: 11px 6px; border-bottom: 1px solid var(--line-soft); font-size: 13px;
+  grid-template-columns: minmax(150px, 1.4fr) minmax(170px, 1.8fr) 66px 66px 92px 108px 100px;
+}
+.admin-row.head {
+  position: sticky; top: -22px; z-index: 1; background: var(--surface);
+  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint);
+}
+.admin-cell { min-width: 0; }
+.c-name { display: flex; align-items: center; gap: 8px; }
+.c-name b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-mail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); user-select: text; -webkit-user-select: text; }
+.c-num { text-align: right; font-variant-numeric: tabular-nums; }
+.c-date { color: var(--ink-soft); }
+.admin-body > .admin-note { margin-top: 18px; }
+.admin-pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 16px 0 6px; }
+@media (max-width: 859px) {
+  .admin-row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 6px; font-size: 12px; }
+  .admin-row.head { display: none; }
+  .c-name, .c-mail { grid-column: 1 / -1; }
+  .c-num, .c-date { text-align: left; }
+  .admin-row .admin-cell[data-label]::before {
+    content: attr(data-label); display: block; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint);
+  }
+}
+
 .admin-empty { padding: 36px 0; text-align: center; color: var(--ink-faint); font-size: 14px; }
 .admin-note { margin: 0 0 12px; color: var(--ink-faint); font-size: 12px; line-height: 1.45; }
 
@@ -2834,3 +2933,136 @@ html.night .user-action { border-color: hsl(var(--h) 34% 36%); }
 .admin-report-ctx pre { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.4 ui-monospace, monospace; }
 .admin-report-shots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .admin-report-shots img { max-width: 100%; max-height: 220px; border-radius: 10px; border: 1px solid var(--line); }
+
+/* ======================================================================
+   The flower's big opening (ui/bloomStage.js) — above the result screen.
+   ====================================================================== */
+
+.bs { position: absolute; inset: 0; z-index: 24; overflow: hidden; }
+.bs-veil {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 40%, hsl(var(--h) 80% 99% / 0.97) 0, hsl(var(--h) 60% 94% / 0.97) 55%, hsl(var(--h) 45% 86% / 0.98) 100%);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+html.night .bs-veil {
+  background: radial-gradient(circle at 50% 40%, hsl(var(--h) 34% 24% / 0.97) 0, hsl(var(--h) 30% 14% / 0.98) 70%);
+}
+/* Rays of light turning slowly behind the flower. */
+.bs-rays {
+  position: absolute; left: 50%; top: 40%;
+  width: calc(var(--bs-size) * 2.6); height: calc(var(--bs-size) * 2.6);
+  margin: calc(var(--bs-size) * -1.3) 0 0 calc(var(--bs-size) * -1.3);
+  background: repeating-conic-gradient(from 0deg, hsl(var(--h) 95% 76% / 0.34) 0 3.5deg, transparent 3.5deg 15deg);
+  -webkit-mask-image: radial-gradient(circle, #000 8%, transparent 60%); mask-image: radial-gradient(circle, #000 8%, transparent 60%);
+  opacity: 0; pointer-events: none;
+  animation: bs-spin 36s linear infinite;
+}
+html.night .bs-rays { background: repeating-conic-gradient(from 0deg, hsl(var(--h) 80% 70% / 0.28) 0 6deg, transparent 6deg 22.5deg); }
+@keyframes bs-spin { to { rotate: 360deg; } }
+.bs-glow {
+  position: absolute; left: 50%; top: 40%;
+  width: calc(var(--bs-size) * 1.7); height: calc(var(--bs-size) * 1.7);
+  margin: calc(var(--bs-size) * -0.85) 0 0 calc(var(--bs-size) * -0.85);
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, hsl(var(--h) 100% 94% / 0.95) 0, hsl(var(--h) 90% 86% / 0.5) 38%, transparent 68%);
+}
+html.night .bs-glow { background: radial-gradient(circle, hsl(var(--h) 80% 60% / 0.4) 0, hsl(var(--h) 70% 50% / 0.18) 40%, transparent 68%); }
+
+.bs-title {
+  position: absolute; left: 0; right: 0; top: max(7%, calc(env(safe-area-inset-top) + 26px));
+  text-align: center; padding: 0 24px;
+  font: 300 clamp(26px, 5.6vmin, 38px) var(--font-display); font-variation-settings: 'SOFT' 40;
+  color: var(--ink); text-shadow: 0 2px 18px hsl(var(--h) 90% 96%);
+}
+html.night .bs-title { text-shadow: 0 2px 18px hsl(var(--h) 60% 10%); }
+
+.bs-stage {
+  position: absolute; left: 50%; top: 40%;
+  width: var(--bs-size); height: var(--bs-size);
+  margin: calc(var(--bs-size) * -0.5) 0 0 calc(var(--bs-size) * -0.5);
+}
+.bs-flower {
+  width: 100%; height: 100%; overflow: visible;
+  filter: drop-shadow(0 14px 22px hsl(var(--h) 55% 42% / 0.28));
+}
+.bs-stage.open .bs-flower { animation: bs-sway 7s ease-in-out infinite; }
+@keyframes bs-sway { 0%, 100% { rotate: -2deg; } 50% { rotate: 2.5deg; scale: 1.025; } }
+.bs-pg, .bs-pp, .bs-stamen, .bs-heart { transform-box: view-box; transform-origin: 20px 20px; }
+.bs-stamen { transform-origin: center; transform-box: fill-box; fill: hsl(38 90% 58%); }
+.bs-vein { fill: none; stroke: #fff; stroke-opacity: 0.4; stroke-width: 0.35; stroke-linecap: round; }
+.bs-gloss { fill: #fff; opacity: 0.5; }
+.bs-a0 { stop-color: hsl(var(--h) 88% 90%); } .bs-b0 { stop-color: hsl(var(--h) 72% 76%); } .bs-c0 { stop-color: hsl(var(--h) 62% 60%); }
+.bs-a1 { stop-color: hsl(var(--h) 100% 97%); } .bs-b1 { stop-color: hsl(var(--h) 92% 87%); } .bs-c1 { stop-color: hsl(var(--h) 88% 74%); }
+.bs-a2 { stop-color: #fffbea; } .bs-b2 { stop-color: hsl(46 98% 87%); } .bs-c2 { stop-color: hsl(calc(var(--h) + 38) 95% 82%); }
+/* Each ring casts a soft shadow on the one under it: the flower has depth, not three flat stars. */
+.bs-pg[data-ring="1"] > .bs-pp { filter: drop-shadow(0 0.5px 0.7px hsl(var(--h) 55% 38% / 0.4)); }
+.bs-pg[data-ring="2"] > .bs-pp { filter: drop-shadow(0 0.35px 0.5px hsl(var(--h) 55% 38% / 0.45)); }
+
+.bs-shock {
+  position: absolute; width: 110px; height: 110px; border-radius: 50%; pointer-events: none;
+  border: 3px solid #fff; box-shadow: 0 0 22px 4px hsl(var(--h) 100% 90% / 0.8), inset 0 0 18px hsl(var(--h) 100% 92% / 0.7);
+}
+.bs-spark {
+  position: absolute; pointer-events: none;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 3px rgba(255, 244, 200, 0.9));
+}
+.bs-drift {
+  position: absolute; left: var(--x); bottom: -24px; width: var(--size); height: calc(var(--size) * 1.4);
+  border-radius: 90% 0 90% 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(160deg, hsl(var(--h) 95% 92%), hsl(var(--h) 75% 74%));
+  animation: bs-drift var(--d) linear var(--delay) infinite;
+}
+@keyframes bs-drift {
+  0% { transform: translate(0, 0) rotate(var(--rot)); opacity: 0; }
+  12% { opacity: 0.85; }
+  50% { transform: translate(var(--sway), -55vh) rotate(calc(var(--rot) + 160deg)); }
+  88% { opacity: 0.6; }
+  100% { transform: translate(calc(var(--sway) * -0.6), -108vh) rotate(calc(var(--rot) + 340deg)); opacity: 0; }
+}
+
+/* The gift, under the flower. */
+.bs-gift {
+  position: absolute; left: 0; right: 0; top: 67%;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none;
+}
+.bs-medal { position: relative; width: 92px; height: 92px; display: grid; place-items: center; opacity: 0; }
+.bs-medal-halo {
+  position: absolute; inset: -18px; border-radius: 50%;
+  background: radial-gradient(circle, hsl(45 100% 86% / 0.95) 0, hsl(45 100% 78% / 0.4) 45%, transparent 70%);
+  animation: bs-pulse 2s ease-in-out infinite;
+}
+@keyframes bs-pulse { 50% { scale: 1.16; opacity: 0.8; } }
+.bs-medal::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0, hsl(45 100% 94%) 40%, hsl(42 90% 82%) 100%);
+  border: 2px solid hsl(44 90% 70%);
+  box-shadow: 0 8px 24px hsl(40 70% 45% / 0.35), inset 0 -6px 12px hsl(40 80% 70% / 0.45);
+}
+.bs-medal-icon { position: relative; display: grid; place-items: center; }
+.bs-medal-icon .shard { width: 46px; height: 54px; filter: drop-shadow(0 3px 5px hsl(40 70% 40% / 0.4)); }
+.bs-medal-icon svg {
+  width: 46px; height: 46px; fill: none; stroke: var(--accent-deep); stroke-width: 1.3;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.bs-amount {
+  font: 400 clamp(40px, 9vmin, 56px)/1 var(--font-display); font-variant-numeric: tabular-nums; opacity: 0;
+  color: hsl(34 80% 36%); text-shadow: 0 2px 14px hsl(45 100% 90%);
+}
+html.night .bs-amount { color: hsl(44 95% 72%); text-shadow: 0 2px 14px hsl(40 80% 20%); }
+.bs-label { font: 500 14px var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); opacity: 0; }
+
+.bs-collect {
+  position: absolute; left: 50%; bottom: max(7%, calc(env(safe-area-inset-bottom) + 24px));
+  translate: -50% 0; min-width: 220px; opacity: 0; pointer-events: none;
+}
+.bs-collect.show { pointer-events: auto; opacity: 1; }
+.bs.ready .bs-collect { animation: bs-nudge 2.4s ease-in-out 0.8s infinite; }
+@keyframes bs-nudge { 0%, 70%, 100% { scale: 1; } 82% { scale: 1.06; } 92% { scale: 0.99; } }
+
+/* Wide window (PC): the same stage, the flower sized by the window's height. */
+@media (prefers-reduced-motion: reduce) {
+  .bs-rays, .bs-drift, .bs-medal-halo, .bs-stage.open .bs-flower, .bs.ready .bs-collect { animation: none; }
+  .bs-drift { display: none; }
+}

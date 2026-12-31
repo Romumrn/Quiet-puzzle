@@ -1,10 +1,12 @@
 /**
  * Admin panel — the screen behind `src/data/admin.js`.
  *
- * Three tabs, one per thing an administrator actually does with this game:
- * watch the grids players publish (since 2026-11-10 they go live on their own
- * from 6 moves, so the job is taking the odd bad one out), look at and set the
- * puzzle of the day, and look at the attempts the server found implausible.
+ * A console, one tab per thing an administrator does with this game: an
+ * overview (figures and the last two weeks), the players, the reports they
+ * send, the grids they publish (since 2026-11-10 they go live on their own
+ * from 6 moves, so the job is taking the odd bad one out), the puzzle of the
+ * day, and the attempts the server found implausible. On a wide window the
+ * tabs are a sidebar; on a phone, a row under the title.
  *
  * It only ever appears for an account that holds the admin role, and it renders
  * nothing on its own: every list comes from Supabase, filtered server-side by
@@ -15,11 +17,12 @@
 import * as admin from '../data/admin.js';
 import { t } from './i18n.js';
 import { toast } from './screens.js';
+import { isNative } from '../native/capacitor.js';
 
 const el = (id) => document.getElementById(id);
 const today = () => new Date().toISOString().slice(0, 10);
 
-let currentTab = 'community';
+let currentTab = 'overview';
 let filter = 'all';
 let modes = [];
 
@@ -28,7 +31,7 @@ export async function open() {
   el('overlay-admin').hidden = false;
   const user = await admin.currentUser();
   el('admin-who').textContent = user?.email || user?.id || '—';
-  refreshStats();
+  refreshBadges();
   if (!modes.length) modes = await admin.gameModes();
   await show(currentTab);
 }
@@ -37,20 +40,14 @@ export function close() {
   el('overlay-admin').hidden = true;
 }
 
-/** Four tiles: what the game holds, at a glance. */
-async function refreshStats() {
-  const s = await admin.stats();
-  const n = (v) => (v === null || v === undefined ? '—' : v);
-  el('admin-stats').replaceChildren(...[
-    ['admin.stat.levels', s.levels],
-    ['admin.stat.players', s.players],
-    ['admin.stat.community', s.approved],
-    ['admin.stat.reports', s.reports],
-  ].map(([key, v]) => {
-    const tile = node('div', 'admin-stat');
-    tile.append(node('b', '', n(v)), node('small', '', t(key)));
-    return tile;
-  }));
+/** The red counters on the tabs: what is waiting for a decision. */
+async function refreshBadges() {
+  const { data } = await admin.overview();
+  for (const b of document.querySelectorAll('#admin-tabs [data-badge]')) {
+    const n = Number(data?.[b.dataset.badge]) || 0;
+    b.textContent = n > 99 ? '99+' : String(n);
+    b.hidden = n === 0;
+  }
 }
 
 /** Switches tab. The body is emptied first: a stale list reads as a fresh one. */
@@ -62,7 +59,10 @@ async function show(tab) {
   }
   const body = el('admin-body');
   body.replaceChildren(emptyLine('admin.loading'));
-  if (tab === 'community') await renderCommunity(body);
+  body.scrollTop = 0;
+  if (tab === 'overview') await renderOverview(body);
+  else if (tab === 'players') await renderPlayers(body);
+  else if (tab === 'community') await renderCommunity(body);
   else if (tab === 'daily') await renderDaily(body);
   else if (tab === 'feedback') await renderFeedback(body);
   else await renderFlagged(body);
@@ -143,6 +143,204 @@ function actionButton(label, kind, action, after) {
 }
 
 // ---------------------------------------------------------------------------
+// Overview
+// ---------------------------------------------------------------------------
+
+const num = (v) => (v === null || v === undefined ? '—' : Number(v).toLocaleString(document.documentElement.lang || undefined));
+const errorLine = (msg) => {
+  const p = node('div', 'admin-error');
+  p.append(node('b', '', t('admin.ov.error')), node('small', '', msg || ''));
+  return p;
+};
+
+/** `bars`: one column per day, the tallest filling the box; today's is drawn in the accent. */
+function chartCard(title, values, days, total) {
+  const card = node('article', 'admin-chart');
+  card.append(node('h3', '', title), node('b', 'admin-chart-big', num(total)));
+  const max = Math.max(1, ...values);
+  const bars = node('div', 'admin-bars');
+  values.forEach((v, i) => {
+    const bar = node('i');
+    bar.style.height = `${Math.max(3, Math.round((v / max) * 100))}%`;
+    bar.title = `${shortDate(days[i])} : ${num(v)}`;
+    bars.append(bar);
+  });
+  const axis = node('div', 'admin-axis');
+  axis.append(node('span', '', shortDate(days[0])), node('span', '', t('admin.ov.today')));
+  card.append(bars, axis);
+  return card;
+}
+
+async function renderOverview(body) {
+  const [ov, series] = await Promise.all([admin.overview(), admin.daily(14)]);
+  body.replaceChildren();
+  if (ov.error) { body.append(errorLine(ov.error)); return; }
+  const d = ov.data;
+
+  const tile = (label, value, { sub = null, tone = '', go = null } = {}) => {
+    const el_ = node(go ? 'button' : 'div', `admin-tile ${tone}`.trim());
+    el_.append(node('b', '', num(value)), node('span', '', label));
+    if (sub) el_.append(node('small', '', sub));
+    if (go) el_.onclick = () => show(go);
+    return el_;
+  };
+
+  body.append(node('h3', 'admin-section-title', t('admin.ov.players')));
+  const tiles = node('div', 'admin-tiles');
+  tiles.append(
+    tile(t('admin.ov.accounts'), d.accounts_total, { sub: t('admin.ov.anon', { n: num(d.accounts_anonymous) }), go: 'players' }),
+    tile(t('admin.ov.active24'), d.active_24h),
+    tile(t('admin.ov.active7'), d.active_7d),
+    tile(t('admin.ov.active30'), d.active_30d),
+    tile(t('admin.ov.new7'), d.new_7d, { sub: t('admin.ov.new24', { n: num(d.new_24h) }) }),
+  );
+  body.append(tiles);
+
+  body.append(node('h3', 'admin-section-title', t('admin.ov.play')));
+  const play = node('div', 'admin-tiles');
+  play.append(
+    tile(t('admin.ov.done24'), d.completed_24h),
+    tile(t('admin.ov.done7'), d.completed_7d, { sub: t('admin.ov.tries', { n: num(d.attempts_7d) }) }),
+    tile(t('admin.ov.doneAll'), d.completed_total),
+    tile(t('admin.ov.stars'), d.stars_total),
+    tile(t('admin.ov.shopads'), d.shop_ads_7d, { sub: t('admin.ov.shopadsNote') }),
+  );
+  body.append(play);
+
+  if (series.data?.length) {
+    body.append(node('h3', 'admin-section-title', t('admin.ov.last14')));
+    const rows = series.data;
+    const days = rows.map((r) => r.day);
+    const sum = (k) => rows.reduce((n, r) => n + Number(r[k] || 0), 0);
+    const charts = node('div', 'admin-charts');
+    charts.append(
+      chartCard(t('admin.ov.chart.active'), rows.map((r) => Number(r.active_players)), days, rows.at(-1).active_players),
+      chartCard(t('admin.ov.chart.done'), rows.map((r) => Number(r.levels_completed)), days, sum('levels_completed')),
+      chartCard(t('admin.ov.chart.new'), rows.map((r) => Number(r.new_accounts)), days, sum('new_accounts')),
+    );
+    body.append(charts);
+  }
+
+  body.append(node('h3', 'admin-section-title', t('admin.ov.todo')));
+  const todo = node('div', 'admin-tiles');
+  todo.append(
+    tile(t('admin.ov.reports'), d.reports_new, { tone: d.reports_new ? 'warn' : '', go: 'feedback' }),
+    tile(t('admin.ov.pending'), d.community_pending, { tone: d.community_pending ? 'warn' : '', go: 'community', sub: t('admin.ov.communityAll', { n: num(d.community_total) }) }),
+    tile(t('admin.ov.flagged'), d.flagged, { go: 'flagged' }),
+  );
+  body.append(todo);
+  body.append(node('p', 'admin-note', t('admin.ov.adsNote')));
+}
+
+// ---------------------------------------------------------------------------
+// Players
+// ---------------------------------------------------------------------------
+
+const PAGE = 25;
+let playerQuery = '';
+let playerPage = 0;
+let searchTimer = null;
+
+const fullDate = (iso) => {
+  if (!iso) return t('admin.pl.never');
+  try {
+    return new Date(iso).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short', year: '2-digit' });
+  } catch {
+    return String(iso).slice(0, 10);
+  }
+};
+
+const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+async function exportPlayers() {
+  const r = await admin.players({ search: playerQuery, limit: 1000, offset: 0 });
+  if (r.error) { toast(t('admin.failed', { error: r.error }), 3200); return; }
+  const head = ['username', 'email', 'anonymous', 'stars', 'level', 'completed_7d', 'last_play', 'created_at'];
+  const lines = [head.join(',')].concat(r.data.map((p) => [p.username, p.email, p.anonymous, p.total_stars,
+    p.reached_level, p.completed_7d, p.last_play, p.created_at].map(csvCell).join(',')));
+  const link = node('a');
+  link.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+  link.download = `quiet-puzzle-players-${today()}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+async function renderPlayers(body) {
+  body.replaceChildren();
+  const bar = node('div', 'admin-toolbar');
+  const search = node('input', 'admin-search');
+  search.type = 'search';
+  search.placeholder = t('admin.pl.search');
+  search.value = playerQuery;
+  search.oninput = () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { playerQuery = search.value.trim(); playerPage = 0; load(); }, 300);
+  };
+  const count = node('span', 'admin-count');
+  bar.append(search, count);
+  if (!isNative()) {
+    const csv = node('button', 'btn btn-ghost btn-sm', t('admin.pl.export'));
+    csv.onclick = exportPlayers;
+    bar.append(csv);
+  }
+  const table = node('div', 'admin-table');
+  const pager = node('div', 'admin-pager');
+  body.append(bar, table, pager, node('p', 'admin-note', t('admin.pl.private')));
+
+  const cell = (cls, label, text) => {
+    const c = node('span', `admin-cell ${cls}`, text);
+    if (label) c.dataset.label = label;
+    return c;
+  };
+
+  async function load() {
+    table.replaceChildren(emptyLine('admin.loading'));
+    const r = await admin.players({ search: playerQuery, limit: PAGE, offset: playerPage * PAGE });
+    table.replaceChildren();
+    pager.replaceChildren();
+    if (r.error) { table.append(errorLine(r.error)); count.textContent = ''; return; }
+    const rows = r.data;
+    const total = Number(rows[0]?.total_count || 0);
+    count.textContent = t('admin.pl.count', { n: num(total) });
+    if (!rows.length) { table.append(emptyLine('admin.pl.empty')); return; }
+
+    const head = node('div', 'admin-row head');
+    head.append(
+      cell('c-name', '', t('admin.pl.col.player')), cell('c-mail', '', t('admin.pl.col.email')),
+      cell('c-num', '', t('admin.pl.col.stars')), cell('c-num', '', t('admin.pl.col.level')),
+      cell('c-num', '', t('admin.pl.col.week')), cell('c-date', '', t('admin.pl.col.last')),
+      cell('c-date', '', t('admin.pl.col.joined')),
+    );
+    table.append(head);
+    for (const p of rows) {
+      const row = node('div', 'admin-row');
+      const name = cell('c-name', '', '');
+      name.append(node('b', '', p.username), chip(t(p.anonymous ? 'admin.pl.anon' : 'admin.pl.google'), p.anonymous ? 'grey' : 'green'));
+      row.append(
+        name,
+        cell('c-mail', '', p.email || '—'),
+        cell('c-num', t('admin.pl.col.stars'), num(p.total_stars)),
+        cell('c-num', t('admin.pl.col.level'), num(p.reached_level)),
+        cell('c-num', t('admin.pl.col.week'), num(p.completed_7d)),
+        cell('c-date', t('admin.pl.col.last'), fullDate(p.last_play)),
+        cell('c-date', t('admin.pl.col.joined'), fullDate(p.created_at)),
+      );
+      table.append(row);
+    }
+
+    const pages = Math.max(1, Math.ceil(total / PAGE));
+    const prev = node('button', 'btn btn-ghost btn-sm', t('admin.pl.prev'));
+    const next = node('button', 'btn btn-ghost btn-sm', t('admin.pl.next'));
+    prev.disabled = playerPage === 0;
+    next.disabled = playerPage + 1 >= pages;
+    prev.onclick = () => { playerPage--; load(); };
+    next.onclick = () => { playerPage++; load(); };
+    pager.append(prev, node('span', 'admin-count', t('admin.pl.page', { p: playerPage + 1, n: pages })), next);
+  }
+  await load();
+}
+
+// ---------------------------------------------------------------------------
 // Community grids
 // ---------------------------------------------------------------------------
 
@@ -172,7 +370,7 @@ async function renderCommunity(body) {
   const shown = levels.filter((e) => FILTERS[filter](e, featured));
   if (!shown.length) { body.append(emptyLine('admin.community.empty')); return; }
 
-  const reload = async () => { refreshStats(); await renderCommunity(body); };
+  const reload = async () => { refreshBadges(); await renderCommunity(body); };
   for (const entry of shown) {
     const grid = entry.grid || {};
     const card = node('article', 'admin-item');
@@ -283,7 +481,7 @@ async function renderFeedback(body) {
   body.replaceChildren();
   if (!rows.length) { body.append(emptyLine('admin.feedback.empty')); return; }
 
-  const reload = async () => { refreshStats(); await renderFeedback(body); };
+  const reload = async () => { refreshBadges(); await renderFeedback(body); };
   for (const r of rows) {
     const card = node('article', `admin-item admin-report${r.status === 'new' ? ' unread' : ''}`);
     const text = node('div', 'admin-item-text');
@@ -381,6 +579,7 @@ async function renderFlagged(body) {
 
 export function wire() {
   el('admin-close').onclick = close;
+  el('admin-refresh').onclick = () => { refreshBadges(); show(currentTab); };
   for (const b of el('admin-tabs').children) {
     b.onclick = () => show(b.dataset.tab);
   }

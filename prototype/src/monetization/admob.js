@@ -9,6 +9,7 @@
 
 import {
   AdMob, RewardAdPluginEvents, AdmobConsentStatus, BannerAdSize, BannerAdPosition, BannerAdPluginEvents,
+  MaxAdContentRating,
 } from '../../vendor/capacitor-admob.esm.js';
 import { AD_UNITS } from './admobConfig.js';
 
@@ -27,7 +28,17 @@ export function ensureInitialized() {
       if (consent.isConsentFormAvailable && consent.status === AdmobConsentStatus.REQUIRED) {
         await AdMob.showConsentForm();
       }
-      await AdMob.initialize();
+      // The app's audience includes children (Play Console → App content →
+      // Target audience), so Google Play's Families policy applies: ads are
+      // requested as child-directed, for users under the age of consent, and
+      // capped at the "General audiences" content rating. Google's review
+      // refused 1.15 (versionCode 17) for "ad content not consistent with the
+      // content rating" before these were set.
+      await AdMob.initialize({
+        tagForChildDirectedTreatment: true,
+        tagForUnderAgeOfConsent: true,
+        maxAdContentRating: MaxAdContentRating.General,
+      });
     })().catch((e) => {
       // A rejected promise must not be cached: the first attempt failing
       // (no network yet at cold start, a UMP form hiccup) used to disable
@@ -170,7 +181,7 @@ const watchBannerFailures = () => {
 /**
  * @param {number|null} top distance from the top of the screen, in CSS px
  *   (= dp in the WebView), to show a 320×50 banner there; null for the
- *   full-width banner at the bottom.
+ *   banner at the bottom of the screen.
  */
 export function showBanner(top = null) {
   return chained(async () => {
@@ -192,7 +203,10 @@ export function showBanner(top = null) {
       if (bannerLoaded) await removeBannerAndWait();
       bannerLoaded = false;
       await AdMob.showBanner(at === 'bottom'
-        ? { adId: AD_UNITS.BANNER, adSize: BannerAdSize.ADAPTIVE_BANNER, position: BannerAdPosition.BOTTOM_CENTER }
+        // Fixed 320×50, not adaptive: the "Ad" label above it (`.banner-label`)
+        // sits exactly one banner's height up, and an adaptive banner's height
+        // is not known in advance.
+        ? { adId: AD_UNITS.BANNER, adSize: BannerAdSize.BANNER, position: BannerAdPosition.BOTTOM_CENTER }
         : {
           adId: AD_UNITS.BANNER, adSize: BannerAdSize.BANNER, margin: Number(at.slice(1)),
           position: at[0] === 'b' ? BannerAdPosition.BOTTOM_CENTER : BannerAdPosition.TOP_CENTER,

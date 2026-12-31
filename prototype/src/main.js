@@ -44,6 +44,7 @@ import { track, recent, subscribe } from './data/events.js';
 import { AudioManager } from './audio/audioManager.js';
 import * as haptics from './audio/haptics.js';
 import { supabase } from './data/supabaseClient.js';
+import * as bloomStage from './ui/bloomStage.js';
 import { createLoginScreen, signInGoogleNativeKeepingProgress } from './ui/loginScreen.js';
 import * as admin from './data/admin.js';
 import * as adminPanel from './ui/adminPanel.js';
@@ -252,6 +253,9 @@ const MAP_FX = {
 const RESULT_FX = {
   star: () => haptics.tick(),
   pop: () => audio.chime(4, 0.5),
+  // The flower's opening (ui/bloomStage.js): a chime rising petal by petal, then the arpeggio.
+  chime: (degree, gain) => audio.chime(degree, gain),
+  victory: () => audio.victory(),
 };
 
 function showMap() {
@@ -1352,6 +1356,8 @@ el('btn-mine-close').onclick = () => { el('overlay-mine').hidden = true; };
 const DISMISSABLE_OVERLAYS = ['overlay-shop', 'overlay-mine', 'overlay-rank', 'overlay-board', 'overlay-quests', 'overlay-feedback'];
 
 function resolveBack() {
+  // The flower's big opening is on top of the level's result: Back skips or collects it, nothing more.
+  if (bloomStage.isOpen()) { bloomStage.back(); return true; }
   // Below the minimum version there is nothing behind it: back leaves the app.
   if (!el('overlay-update').hidden) return false;
   if (!el('user-panel').hidden) { openPanel(false); return true; }
